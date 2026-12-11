@@ -1330,8 +1330,10 @@
   /* ---------- postcode: locatie of zelf typen, dan het postcodescherm ---------- */
   // regio Den Bosch voorlopig: postcodes 5200 tot en met 5299, dat is gebied 52 op de kaart
   const BOSCH = { lat: 51.6978, lon: 5.3037, area: 52 };
-  // stap P5 van het draaiboek in donna_s_handje_infrastructure.md: de action-URL van het Brevo-formulier, lijst Pre-live
-  const BREVO_ACTION = '';
+  // stap P5 van het draaiboek in donna_s_handje_infrastructure.md: het Brevo-formulier Donna Panini pre-live, 11 december 2026
+  // lijsten in Brevo: lists_27[] 2 is Pre-live, 3 is Aanpassingen site
+  const BREVO_ACTION = 'https://07d400fa.sibforms.com/serve/MUIFAHs4oAvJzUyEJ3zdqck27PQSpsonQn92ofimmfRs0332DowVRW8MkAYUx0mIS5x7zGJvCbEusAokJzcFKavKsRxzD3B2dEDGEK-ICwRLzSMoH33sw0vYrIVITivytoaxS4wh5DCDugpM8DZiVY67X1U0aYcHZt7UgX0Z-KdEaIEKD0g7A8c1UHBqD8v09s4znhs_cTomgw7uhA==';
+  const BREVO_LIST = { preLive: '2', aanpassingenSite: '3' };
   let region = null, postcode = '', locAsked = false;
   let houseNr = '', gateMode = false, pendingAdd = null;
   const loc = document.getElementById('loc');
@@ -1609,8 +1611,10 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value.trim())) { msg.textContent = 'Vul een geldig e-mailadres in'; mail.focus(); return; }
     if (!f.querySelector('[name="OPT_IN"]').checked) { msg.textContent = 'Zet het vinkje als je de nieuwsbrief wilt ontvangen'; return; }
     f.querySelector('[data-nl-pc]').value = postcode;
-    if (BREVO_ACTION) fetch(BREVO_ACTION, { method: 'POST', mode: 'no-cors', body: new FormData(f) }).catch(() => {});
-    else console.info('[nieuwsbrief] nog geen Brevo-formulier, stap P5', Object.fromEntries(new FormData(f)));
+    const nl = new FormData(f);
+    nl.append('lists_27[]', BREVO_LIST.preLive); nl.append('locale', document.documentElement.lang || 'nl');
+    if (BREVO_ACTION) fetch(BREVO_ACTION, { method: 'POST', mode: 'no-cors', body: nl }).catch(() => {});
+    else console.info('[nieuwsbrief] nog geen Brevo-formulier, stap P5', Object.fromEntries(nl));
     f.classList.add('sent');
     msg.textContent = 'Check je mail om je inschrijving te bevestigen';
   }));
@@ -1625,8 +1629,9 @@
     try { sessionStorage.setItem('dp-inschrijving', JSON.stringify(subs)); } catch (e) {}
     const fd = new FormData();
     fd.append('EMAIL', email); fd.append('POSTCODE', postcode); fd.append('TAAL', document.documentElement.lang || 'nl');
-    if (lists.volg) fd.append('LIJST_AANPASSINGEN_SITE', '1');
-    if (lists.nieuwsbrief) fd.append('LIJST_PRE_LIVE', '1');
+    if (lists.volg) fd.append('lists_27[]', BREVO_LIST.aanpassingenSite);
+    if (lists.nieuwsbrief) fd.append('lists_27[]', BREVO_LIST.preLive);
+    fd.append('OPT_IN', '1'); fd.append('locale', document.documentElement.lang || 'nl');
     fd.append('email_address_check', '');
     if (BREVO_ACTION) fetch(BREVO_ACTION, { method: 'POST', mode: 'no-cors', body: fd }).catch(() => {});
     else console.info('[inschrijven] nog geen Brevo-formulier, stap P5', Object.fromEntries(fd));
