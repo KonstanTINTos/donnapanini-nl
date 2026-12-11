@@ -1331,8 +1331,14 @@
   // regio Den Bosch voorlopig: postcodes 5200 tot en met 5299, dat is gebied 52 op de kaart
   const BOSCH = { lat: 51.6978, lon: 5.3037, area: 52 };
   // stap P5 van het draaiboek in donna_s_handje_infrastructure.md: het Brevo-formulier Donna Panini pre-live, 11 december 2026
-  // lijsten in Brevo: lists_27[] 2 is Pre-live, 3 is Aanpassingen site
-  const BREVO_ACTION = 'https://07d400fa.sibforms.com/serve/MUIFAHs4oAvJzUyEJ3zdqck27PQSpsonQn92ofimmfRs0332DowVRW8MkAYUx0mIS5x7zGJvCbEusAokJzcFKavKsRxzD3B2dEDGEK-ICwRLzSMoH33sw0vYrIVITivytoaxS4wh5DCDugpM8DZiVY67X1U0aYcHZt7UgX0Z-KdEaIEKD0g7A8c1UHBqD8v09s4znhs_cTomgw7uhA==';
+  // lijsten in Brevo: lists_27[] 2 is Pre-live, 3 is Aanpassingen site, in beide formulieren gelijk
+  // twee formulieren, elk met de bevestigingsmail in zijn eigen taal: Donna Panini pre-live NL en EN, 11 december 2026
+  const BREVO_ACTIONS = {
+    nl: 'https://07d400fa.sibforms.com/serve/MUIFAHs4oAvJzUyEJ3zdqck27PQSpsonQn92ofimmfRs0332DowVRW8MkAYUx0mIS5x7zGJvCbEusAokJzcFKavKsRxzD3B2dEDGEK-ICwRLzSMoH33sw0vYrIVITivytoaxS4wh5DCDugpM8DZiVY67X1U0aYcHZt7UgX0Z-KdEaIEKD0g7A8c1UHBqD8v09s4znhs_cTomgw7uhA==',
+    en: 'https://07d400fa.sibforms.com/serve/MUIFAFW5m3ePDvb26UiUWfR7TC0zVOJ5LeBY9oh-fU_b1ObkHTS9BjCvahk_LAX5hFYx18PxBn8HsFvRt-RjdkvK4ymGIayHXdv7mOcLR7s3ERX5o4Y9Pf_5aJWZV-8yPLVnMCh-LflTpco3SpxChZLFB0562vEMRVEBW74dVWBqSrcb_TteVnLjDtTWcebhuPbf4FrqIgDYHuzlSA=='
+  };
+  const BREVO_ACTION = BREVO_ACTIONS.nl;
+  const brevoUrl = () => BREVO_ACTIONS[document.documentElement.lang === 'en' ? 'en' : 'nl'];
   const BREVO_LIST = { preLive: '2', aanpassingenSite: '3' };
   let region = null, postcode = '', locAsked = false;
   let houseNr = '', gateMode = false, pendingAdd = null;
@@ -1613,7 +1619,7 @@
     f.querySelector('[data-nl-pc]').value = postcode;
     const nl = new FormData(f);
     nl.append('lists_27[]', BREVO_LIST.preLive); nl.append('locale', document.documentElement.lang || 'nl');
-    if (BREVO_ACTION) fetch(BREVO_ACTION, { method: 'POST', mode: 'no-cors', body: nl }).catch(() => {});
+    if (BREVO_ACTION) fetch(brevoUrl(), { method: 'POST', mode: 'no-cors', body: nl }).catch(() => {});
     else console.info('[nieuwsbrief] nog geen Brevo-formulier, stap P5', Object.fromEntries(nl));
     f.classList.add('sent');
     msg.textContent = 'Check je mail om je inschrijving te bevestigen';
@@ -1633,7 +1639,7 @@
     if (lists.nieuwsbrief) fd.append('lists_27[]', BREVO_LIST.preLive);
     fd.append('OPT_IN', '1'); fd.append('locale', document.documentElement.lang || 'nl');
     fd.append('email_address_check', '');
-    if (BREVO_ACTION) fetch(BREVO_ACTION, { method: 'POST', mode: 'no-cors', body: fd }).catch(() => {});
+    if (BREVO_ACTION) fetch(brevoUrl(), { method: 'POST', mode: 'no-cors', body: fd }).catch(() => {});
     else console.info('[inschrijven] nog geen Brevo-formulier, stap P5', Object.fromEntries(fd));
   };
 
