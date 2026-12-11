@@ -765,6 +765,19 @@
   </div>
 </section>
 
+<!-- ============ BEVESTIGD · na de klik in de bevestigingsmail van Brevo. NL: /?lang=nl#bevestigd, EN: /?lang=en#bevestigd ============ -->
+<section class="page" id="bevestigd" data-title="Bevestigd">
+  <header class="site" data-header="home"></header>
+  <div class="wrap">
+    <div class="simple wire">
+      <h2 style="font-size:28px">Gelukt, je staat erop</h2>
+      <p>Bedankt voor je bevestiging. We laten van ons horen als er nieuws is: over de site, over de opening en over wanneer we bij jou in de buurt bezorgen.</p>
+      <p>Afmelden kan altijd, met de link onderaan elke mail.</p>
+      <p><a class="btn solid" href="#start">Bekijk de site</a></p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ CHECKOUT ============ -->
 <section class="page" id="afrekenen" data-title="Afrekenen">
   <header class="site" data-header="order"></header>
@@ -2177,6 +2190,11 @@
  "Klik hier voor de site in wording.": "Click here for the site in progress.",
  "E-mail": "Email",
  "Inschrijven": "Sign up",
+ "Gelukt, je staat erop": "Done, you're on the list",
+ "Bedankt voor je bevestiging. We laten van ons horen als er nieuws is: over de site, over de opening en over wanneer we bij jou in de buurt bezorgen.": "Thanks for confirming. We'll let you know when there's news: about the site, about the opening and about when we deliver near you.",
+ "Afmelden kan altijd, met de link onderaan elke mail.": "You can unsubscribe at any time with the link at the bottom of every email.",
+ "Bekijk de site": "See the site",
+ "Bevestigd": "Confirmed",
  "Nieuwsbrief": "Newsletter",
  "Ja, ik wil de nieuwsbrief van Donna Panini per e-mail ontvangen. Afmelden kan altijd.": "Yes, I'd like to receive the Donna Panini newsletter by email. You can unsubscribe at any time.",
  "Vul een geldig e-mailadres in": "Enter a valid email address",
@@ -2494,6 +2512,9 @@
   window.dpT = s => lang === 'en' ? tx(s) : s;
   let start = 'nl';
   try { start = localStorage.getItem('dp-lang') === 'en' ? 'en' : 'nl'; } catch (e) {}
+  // de link na de bevestigingsmail zegt de taal: /?lang=en#bevestigd
+  const urlLang = new URLSearchParams(location.search).get('lang');
+  if (urlLang === 'en' || urlLang === 'nl') start = urlLang;
   setLang(start);
 })();
 </script>
