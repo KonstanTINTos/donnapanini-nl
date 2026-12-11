@@ -553,9 +553,8 @@
 
 <!-- postcode: na Toestaan, Voer je postcode zelf in of de hero. Kaart, postcode, thuis of werk, regio, nieuwsbrief als je wilt -->
 <div class="modal" id="bevestig">
-  <div class="dialog wire confirm" role="dialog" aria-modal="true" aria-labelledby="btitle">
+  <div class="dialog wire confirm" role="dialog" aria-modal="true" aria-label="Postcode">
     <button class="dclose" type="button" data-close-bev aria-label="Sluiten">×</button>
-    <h2 id="btitle">Klopt je postcode?</h2>
     <div class="pcmap" data-map></div>
     <div class="pcmain">
       <span class="pcsplit big" data-pcs="main"><input class="pcd" inputmode="numeric" placeholder="1234" aria-label="Postcode, cijfers" autocomplete="postal-code"><input class="pcl" maxlength="2" placeholder="AB" aria-label="Postcode, letters" autocomplete="off" autocapitalize="characters"></span>
@@ -1694,6 +1693,7 @@
   .rl-switch[aria-checked="true"] .rl-knob { transform: translateX(16px); }
   .rl-switch:focus-visible, .rl-help-btn:focus-visible { outline: 3px solid #FD0EA0; outline-offset: -3px; }
   body:not(.rl-on) .rl-layer { display: none; }
+  .rl-bar { bottom: calc(14px + var(--rl-lift, 0px)); }
   body:has(.pmodal.on) .rl-bar { bottom: calc(3vh + 84px); }
   /* altijd aan: op een lege plek is de cursor een speld, knoppen, links en velden werken gewoon */
   body.rl-on, body.rl-on * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='36' viewBox='0 0 28 36'%3E%3Cpath d='M14 34 C14 34 3 21 3 13 a11 11 0 0 1 22 0 C25 21 14 34 14 34Z' fill='%23FD0EA0' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='14' cy='13' r='4' fill='%23fff'/%3E%3C/svg%3E") 14 34, crosshair !important; }
@@ -1795,6 +1795,18 @@
   if (!mem.sessie) mem.sessie = Math.random().toString(36).slice(2, 10);
   const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
   keep();
+  // de cookiemelding en de balk van de reactielaag zitten elkaar niet in de weg: overlappen ze, dan schuift de balk erboven
+  const ck = document.getElementById('cookie'), bar = document.querySelector('.rl-bar');
+  const lift = () => {
+    let h = 0;
+    if (ck && bar && getComputedStyle(ck).display !== 'none') {
+      const c = ck.getBoundingClientRect(), b = bar.getBoundingClientRect();
+      if (c.right > b.left && c.left < b.right) h = innerHeight - c.top - 14 + 10;
+    }
+    document.documentElement.style.setProperty('--rl-lift', Math.max(0, h) + 'px');
+  };
+  if (ck) { new MutationObserver(lift).observe(ck, { attributes: true, attributeFilter: ['style'] }); if (window.ResizeObserver) new ResizeObserver(lift).observe(ck); }
+  addEventListener('resize', lift); addEventListener('hashchange', () => setTimeout(lift, 50)); lift();
   const post = data => {
     const payload = { ...data, sessie: mem.sessie, website: data.website || '' };
     if (COMMENTS_URL) fetch(COMMENTS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) }).catch(() => {});
@@ -2255,7 +2267,6 @@
  "Je browser geeft geen locatie. Vul je postcode in.": "Your browser doesn't share a location. Please enter your postcode.",
  "Je locatie lukte niet. Vul je postcode in.": "We couldn't get your location. Please enter your postcode.",
  "Vul een Nederlandse postcode in, zoals 5211 AB": "Enter a Dutch postcode, like 5211 AB",
- "Klopt je postcode?": "Is your postcode right?",
  "Kaart van Nederland met de postcodegebieden van twee cijfers": "Map of the Netherlands with the two-digit postcode areas",
  "Je vulde in:": "You entered:",
  "Je locatie:": "Your location:",
