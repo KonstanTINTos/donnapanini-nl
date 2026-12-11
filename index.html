@@ -1795,17 +1795,19 @@
   if (!mem.sessie) mem.sessie = Math.random().toString(36).slice(2, 10);
   const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
   keep();
-  // de cookiemelding en de balk van de reactielaag zitten elkaar niet in de weg: overlappen ze, dan schuift de balk erboven
+  // de cookiemelding en de balk van de reactielaag zitten elkaar niet in de weg: overlappen ze, dan schuift de balk erboven.
+  // Staat er een venster open, dan zakt de balk terug naar onderen: de cookiemelding ligt dan achter het grijze vlak
   const ck = document.getElementById('cookie'), bar = document.querySelector('.rl-bar');
   const lift = () => {
     let h = 0;
-    if (ck && bar && getComputedStyle(ck).display !== 'none') {
+    if (ck && bar && getComputedStyle(ck).display !== 'none' && !document.querySelector('.modal.on, .pmodal.on')) {
       const c = ck.getBoundingClientRect(), b = bar.getBoundingClientRect();
       if (c.right > b.left && c.left < b.right) h = innerHeight - c.top - 14 + 10;
     }
     document.documentElement.style.setProperty('--rl-lift', Math.max(0, h) + 'px');
   };
   if (ck) { new MutationObserver(lift).observe(ck, { attributes: true, attributeFilter: ['style'] }); if (window.ResizeObserver) new ResizeObserver(lift).observe(ck); }
+  document.querySelectorAll('.modal, .pmodal').forEach(m => new MutationObserver(lift).observe(m, { attributes: true, attributeFilter: ['class'] }));
   addEventListener('resize', lift); addEventListener('hashchange', () => setTimeout(lift, 50)); lift();
   const post = data => {
     const payload = { ...data, sessie: mem.sessie, website: data.website || '' };
