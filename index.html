@@ -296,6 +296,9 @@
   .acc .wide { grid-column: 1 / -1; }
   #account:not(.in) .acc-in, #account.in .acc-out, .su-step[hidden] { display: none; }
   .su-step { display: grid; gap: 10px; }
+  .co-me[hidden], .co-acc[hidden], .co-contact[hidden] { display: none; }
+  .co-me { padding: 14px 16px; display: grid; gap: 4px; }
+  .co-me p { margin: 0; }
   .field.demo { color: var(--soft); }
   .acc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .acc-head .linkbtn { border: 0; background: none; cursor: pointer; font: inherit; font-weight: 800; color: var(--wire); text-decoration: underline; }
@@ -689,17 +692,18 @@
     <p class="wide note acc-out" style="margin:0">Demo: de grijze gegevens staan klaar. Er wordt niets verstuurd.</p>
     <div class="block wire acc-out">
       <h2>Inloggen</h2>
-      <input class="field demo" type="email" value="demo@bedrijf.nl" placeholder="E-mail" aria-label="E-mail">
+      <input class="field demo" type="email" value="danny@vvblc.nl" placeholder="E-mail" aria-label="E-mail">
       <input class="field demo" type="password" value="donnapanini" placeholder="Wachtwoord" aria-label="Wachtwoord">
       <button class="btn solid" type="button" data-do-login>Inloggen</button>
     </div>
     <div class="block wire acc-out" data-signup>
       <h2>Zakelijk klantaccount aanmaken</h2>
       <div class="su-step" data-su="1">
-        <input class="field demo" value="Demo Bedrijf BV" placeholder="Bedrijfsnaam" aria-label="Bedrijfsnaam" data-su-name>
+        <input class="field demo" value="Voetbalvereniging BLC" placeholder="Bedrijfsnaam" aria-label="Bedrijfsnaam" data-su-org>
+        <input class="field demo" value="Danny Karstens" placeholder="Je naam" aria-label="Je naam" data-su-name>
         <div class="two"><input class="field demo" value="12345678" placeholder="KvK-nummer" aria-label="KvK-nummer"><input class="field demo" value="NL123456789B01" placeholder="Btw-nummer" aria-label="Btw-nummer"></div>
-        <input class="field demo" value="Voorbeeldstraat 1, 5211 AB 's-Hertogenbosch" placeholder="Factuuradres" aria-label="Factuuradres">
-        <input class="field demo" type="email" value="demo@bedrijf.nl" placeholder="E-mail" aria-label="E-mail">
+        <input class="field demo" value="Sportlaan 1, 5223 AB 's-Hertogenbosch" placeholder="Factuuradres" aria-label="Factuuradres">
+        <input class="field demo" type="email" value="danny@vvblc.nl" placeholder="E-mail" aria-label="E-mail">
         <button class="btn solid" type="button" data-su-next>Account aanmaken</button>
       </div>
       <div class="su-step" data-su="2" hidden>
@@ -709,7 +713,7 @@
       </div>
     </div>
 
-    <div class="wide acc-in acc-head"><span class="lbl">Mijn account · <span data-acc-name translate="no">Demo Bedrijf BV</span></span><button class="hlink linkbtn" type="button" data-logout>Uitloggen</button></div>
+    <div class="wide acc-in acc-head"><span class="lbl">Mijn account · <span data-acc-name translate="no"></span></span><button class="hlink linkbtn" type="button" data-logout>Uitloggen</button></div>
 
     <div class="block wire acc-in">
       <h2>Gegevens voor de factuur</h2>
@@ -803,12 +807,13 @@
   <div class="wrap">
     <div class="simple wire open">
       <div class="receipt wire" id="receiptCheckout"></div>
-      <div class="co-acc wire">
+      <div class="co-me wire" data-co-me hidden><span class="lbl">Je bestelt als</span><p translate="no"><b data-co-me-name></b><br><span data-co-me-org></span></p><span class="note">Factuur op de bedrijfsnaam van je account</span></div>
+      <div class="co-acc wire" data-co-out>
         <span class="lbl">Zakelijk klantaccount</span>
         <p>Factuur op je bedrijfsnaam, eerdere bestellingen herhalen</p>
         <div class="co-links"><a class="btn solid" href="#account" style="text-decoration:none">Zakelijk klantaccount aanmaken</a><a class="hlink" href="#account">Inloggen</a></div>
       </div>
-      <div class="co-contact">
+      <div class="co-contact" data-co-out>
         <span class="lbl">Of bestel zonder account</span>
         <input class="field" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" data-co-mail>
         <input class="field" type="tel" placeholder="Telefoonnummer" aria-label="Telefoonnummer" autocomplete="tel" data-co-tel>
@@ -1112,7 +1117,7 @@
       ? lines.map(l => `<div class="rrow${l.fresh ? ' new' : ''}"><span>${l.q > 1 ? `<span class="q">${l.q} x</span> ` : ''}<span class="n">${l.name}</span>${l.q > 1 ? ' <span class="at">@ € x,xx</span>' : ''}</span><span>€ x,xx</span></div>`).join('')
       : '<div class="empty">nog leeg</div>';
     return `<div class="rhead"><div class="rlogo">${LOGO}</div><h3>JOUW BESTELLING</h3>
-      <div class="racct"><b>Bedrijfsnaam</b><span>Naam besteller</span></div><hr>
+      ${(() => { const a = window.dpAccount && window.dpAccount(); return a ? `<div class="racct" translate="no"><b>${a.org}</b><span>${a.name}</span></div>` : '<div class="racct"><b>Bedrijfsnaam</b><span>Naam besteller</span></div>'; })()}<hr>
       <div class="rmeta"><span>Bezorgen</span><span>${orderMeta.when || 'kies dag en tijd'}</span></div>
       <div class="rmeta"><span>Adres</span><span>${orderMeta.pc || '—'}</span></div><hr></div>
       <div class="rlines">${rows}</div><div class="rfoot"><hr>
@@ -1260,31 +1265,6 @@
     stage.querySelector('.replay').addEventListener('click', () => playFilm(key));
     if (f.after) f.after(stage);
   }
-
-  /* ---------- demo: nep inloggen en nep aanmelden, er wordt niets verstuurd. Konstantinos, 12 december 2026, 11:45 ---------- */
-  (() => {
-    const acc = document.getElementById('account');
-    const KEY = 'dp-demo-account';
-    let name = '';
-    try { name = sessionStorage.getItem(KEY) || ''; } catch (e) {}
-    acc.querySelectorAll('.field.demo').forEach(f => f.addEventListener('input', () => f.classList.remove('demo'), { once: true }));
-    const sync = () => {
-      acc.classList.toggle('in', !!name);
-      acc.querySelector('[data-acc-name]').textContent = name;
-      // in de kop: Inloggen wordt Mijn account, Aanmelden verdwijnt
-      document.querySelectorAll('header.site a[href="#account"], .hero-login').forEach(a => {
-        if (a.classList.contains('btn')) a.style.display = name ? 'none' : '';
-        else a.textContent = (window.dpT || (s => s))(name ? 'Mijn account' : 'Inloggen');
-      });
-    };
-    const logIn = n => { name = n || 'Demo Bedrijf BV'; try { sessionStorage.setItem(KEY, name); } catch (e) {} sync(); scrollTo({ top: 0 }); };
-    acc.querySelector('[data-do-login]').addEventListener('click', () => logIn('Demo Bedrijf BV'));
-    const step = n => acc.querySelectorAll('[data-su]').forEach(s => s.hidden = s.dataset.su !== String(n));
-    acc.querySelector('[data-su-next]').addEventListener('click', () => step(2));
-    acc.querySelector('[data-su-done]').addEventListener('click', () => { logIn(acc.querySelector('[data-su-name]').value.trim()); step(1); });
-    acc.querySelector('[data-logout]').addEventListener('click', () => { name = ''; try { sessionStorage.removeItem(KEY); } catch (e) {} sync(); scrollTo({ top: 0 }); });
-    sync();
-  })();
 
   /* ---------- dag en tijd: werkdagen, bezorgen tussen 11 en 13 uur ---------- */
   const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
@@ -1648,9 +1628,55 @@
     if (e.target.closest('[data-cal-done]') && pick.time) { wn.classList.remove('on'); gateDone(); }
   });
 
+  /* ---------- demo: nep inloggen en nep aanmelden, er wordt niets verstuurd. Konstantinos, 12 december 2026, 11:45 en 11:49 ---------- */
+  // het account: Voetbalvereniging BLC in Den Bosch, besteller Danny Karstens. De bon, afrekenen en de kop gebruiken het
+  (() => {
+    const acc = document.getElementById('account');
+    const KEY = 'dp-demo-account';
+    const DEMO = { org: 'Voetbalvereniging BLC', name: 'Danny Karstens', pc: '5223 AB', nr: '1' };
+    let me = null;
+    try { me = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+    window.dpAccount = () => me;
+    acc.querySelectorAll('.field.demo').forEach(f => f.addEventListener('input', () => f.classList.remove('demo'), { once: true }));
+    // ingelogd: het adres van het account is bekend, het postcodescherm vervalt. Boom 2, voorstel agent
+    const useAddress = () => {
+      if (!me || postcode) return;
+      postcode = me.pc; houseNr = me.nr; region = 'bosch';
+      pick.pc = postcode; pick.nr = houseNr;
+      document.querySelectorAll('[data-nl-pc]').forEach(i => i.value = postcode);
+      document.querySelector('[data-hero-pc]').value = postcode;
+    };
+    const sync = () => {
+      acc.classList.toggle('in', !!me);
+      acc.querySelector('[data-acc-name]').textContent = me ? `${me.name} · ${me.org}` : '';
+      document.querySelectorAll('header.site a[href="#account"], .hero-login').forEach(a => {
+        if (a.classList.contains('btn')) a.style.display = me ? 'none' : '';
+        else a.textContent = (window.dpT || (s => s))(me ? 'Mijn account' : 'Inloggen');
+      });
+      // afrekenen: ingelogd direct het overzicht, boom 5
+      document.querySelector('[data-co-me]').hidden = !me;
+      document.querySelectorAll('[data-co-out]').forEach(el => el.hidden = !!me);
+      if (me) { document.querySelector('[data-co-me-name]').textContent = me.name; document.querySelector('[data-co-me-org]').textContent = me.org; }
+      useAddress();
+      syncLabels();
+    };
+    const logIn = a => { me = a; try { sessionStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} sync(); scrollTo({ top: 0 }); };
+    acc.querySelector('[data-do-login]').addEventListener('click', () => logIn({ ...DEMO }));
+    const step = n => acc.querySelectorAll('[data-su]').forEach(s => s.hidden = s.dataset.su !== String(n));
+    acc.querySelector('[data-su-next]').addEventListener('click', () => step(2));
+    acc.querySelector('[data-su-done]').addEventListener('click', () => {
+      const v = s => acc.querySelector(s).value.trim();
+      logIn({ ...DEMO, org: v('[data-su-org]') || DEMO.org, name: v('[data-su-name]') || DEMO.name });
+      step(1);
+    });
+    acc.querySelector('[data-logout]').addEventListener('click', () => { me = null; try { sessionStorage.removeItem(KEY); } catch (e) {} sync(); scrollTo({ top: 0 }); });
+    sync();
+  })();
+
   /* ---------- afrekenen: e-mail en telefoonnummer, het account als eerste keuze. Boom 5 ---------- */
   document.querySelector('[data-co-submit]').addEventListener('click', () => {
     const mail = document.querySelector('[data-co-mail]'), tel = document.querySelector('[data-co-tel]'), msg = document.querySelector('[data-co-msg]');
+    if (window.dpAccount && window.dpAccount()) { msg.textContent = ''; return; }
     const okM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value.trim()), okT = tel.value.replace(/\D/g, '').length >= 9;
     msg.textContent = okM && okT ? '' : 'Vul je e-mail en telefoonnummer in';
     if (!okM) mail.focus(); else if (!okT) tel.focus();
@@ -2246,6 +2272,9 @@
  "Postcode thuis, cijfers": "Home postcode, numbers", "Postcode thuis, letters": "Home postcode, letters",
  "Aanmelden": "Sign up",
  "Mijn account": "My account",
+ "Je naam": "Your name",
+ "Je bestelt als": "You're ordering as",
+ "Factuur op de bedrijfsnaam van je account": "Invoice in your account's company name",
  "Uitloggen": "Log out",
  "Demo: de grijze gegevens staan klaar. Er wordt niets verstuurd.": "Demo: the grey details are filled in. Nothing is sent.",
  "✓ Check je mail. Daarin staat een link om je wachtwoord te kiezen.": "✓ Check your email. It has a link to choose your password.",
