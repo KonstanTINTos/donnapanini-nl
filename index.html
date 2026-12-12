@@ -1852,6 +1852,7 @@
   .rl-ex-pin svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
   .rl-ex-pin span { position: absolute; left: 32px; top: -6px; width: max-content; max-width: min(230px, 60vw); background: #fff; color: #2b2b2b; border: 3px solid #2b2b2b; border-radius: 12px; padding: 6px 10px; font: 14px/1.3 system-ui, -apple-system, sans-serif; box-shadow: 0 6px 0 rgba(0,0,0,.08); text-align: left; }
   .rl-ex-pin.left span { left: auto; right: 32px; }
+  .rl-ex-pin.fixed { position: fixed; z-index: 132; }
   .rl-ex-pin b { display: block; font-size: 12px; }
   /* de tekstballon boven de speld, zodat de zin eronder leesbaar blijft */
   .rl-ex-pin.up span { top: auto; bottom: 42px; left: -24px; }
@@ -1949,17 +1950,10 @@
   const visible = sel => [...document.querySelectorAll(sel)].find(el => el.getBoundingClientRect().width > 0);
   const box = (el, fx, fy) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.left + b.width * fx + scrollX, y: b.top + b.height * fy + scrollY }; };
   const EX = [
-    { naam: 'Donnie78', tekst: 'zinnetje is niet nodig toch?', at: () => {
-      // bij de zin "Afmelden kan altijd": de laatste zin van de toestemming bij de nieuwsbrief
-      const lab = visible('.page.on label.consent');
-      const n = lab && [...lab.childNodes].reverse().find(c => c.nodeType === 3 && c.nodeValue.trim());
-      // al ingeschreven, dan is de toestemming weg: de speld valt terug op een zin of kop van de pagina. Konstantinos zag het op 12 december 2026 om 13:47 op een iPad
-      if (!n) return box(visible('.page.on .spiek') || visible('.page.on .lead') || visible('.page.on h1, .page.on h2'), .5, .5);
-      const t = n.nodeValue.replace(/\s+$/, ''), i = t.slice(0, -1).lastIndexOf('. ');
-      const r = document.createRange();
-      r.setStart(n, i >= 0 ? i + 2 : 0); r.setEnd(n, t.length);
-      const b = r.getClientRects()[0];
-      return b ? { x: b.left + b.width / 2 + scrollX, y: b.top + b.height / 2 + scrollY } : null;
+    // vast aan de link Liever niet in de uitleg: die staat altijd op dezelfde plek. Konstantinos, 12 december 2026, 14:00
+    { naam: 'Donnie78', tekst: 'deze link is too much', fixed: true, at: () => {
+      const b = help.querySelector('.rl-no').getBoundingClientRect();
+      return b.width ? { x: b.right - 8, y: b.top + b.height * .6 } : null;
     } },
     { naam: 'Mathilda', tekst: 'Kannst du auch Deutsch hinzufügen?', at: () => {
       return box(visible('.page.on [data-lang]') || visible('.page.on [data-logo], .page.on .big-logo'), .5, .7);
@@ -1970,9 +1964,12 @@
       const at = EX[i].at();
       m.hidden = !at;
       if (!at) return;
+      const sx = EX[i].fixed ? 0 : scrollX, sy = EX[i].fixed ? 0 : scrollY;
+      m.classList.toggle('fixed', !!EX[i].fixed);
       m.style.left = at.x + 'px'; m.style.top = at.y + 'px';
-      m.classList.toggle('left', at.x - scrollX > innerWidth / 2);
-      m.classList.toggle('up', at.y - scrollY > 150);
+      // de speld bij Liever niet: de tekst rechts ernaast, zodat de knoppen vrij blijven
+      m.classList.toggle('left', !EX[i].fixed && at.x - sx > innerWidth / 2);
+      m.classList.toggle('up', !EX[i].fixed && at.y - sy > 150);
     });
   }
   function showEx(v) {
@@ -1990,11 +1987,6 @@
       exEls.push(m);
     });
     exPos();
-    const at = EX[0].at();
-    // staat de zin buiten beeld of achter de uitleg, dan schuift de pagina ernaartoe
-    const hb = help.getBoundingClientRect(), vy = at ? at.y - scrollY : 0;
-    const behind = at && vy > hb.top - 10 && at.x - scrollX > hb.left - 10;
-    if (at && (vy < 150 || vy > innerHeight - 40 || behind)) scrollTo({ top: Math.max(0, at.y - Math.max(170, Math.min(innerHeight / 2, hb.top - 40))), behavior: 'smooth' });
   }
   exBtn.addEventListener('click', () => showEx(exBtn.getAttribute('aria-pressed') !== 'true'));
   let seen = false;
@@ -2256,7 +2248,7 @@
   const EN = {
  "Voorbeeld": "Example",
  "Liever niet": "Rather not",
- "zinnetje is niet nodig toch?": "that line isn't needed, is it?",
+ "deze link is too much": "this link is too much",
  "← Terug naar de carrousels": "← Back to the carousels",
  "Huisnummer": "House number",
  "Nr": "No.",
