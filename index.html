@@ -1693,7 +1693,8 @@
   .rl-switch[aria-checked="true"] .rl-knob { transform: translateX(16px); }
   .rl-switch:focus-visible, .rl-help-btn:focus-visible { outline: 3px solid #FD0EA0; outline-offset: -3px; }
   body:not(.rl-on) .rl-layer { display: none; }
-  .rl-bar { bottom: calc(14px + var(--rl-lift, 0px)); }
+  .cookie { bottom: calc(16px + var(--ck-lift, 0px)); }
+  body:has(.modal.on, .pmodal.on) .cookie { visibility: hidden; }
   body:has(.pmodal.on) .rl-bar { bottom: calc(3vh + 84px); }
   /* altijd aan: op een lege plek is de cursor een speld, knoppen, links en velden werken gewoon */
   body.rl-on, body.rl-on * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='36' viewBox='0 0 28 36'%3E%3Cpath d='M14 34 C14 34 3 21 3 13 a11 11 0 0 1 22 0 C25 21 14 34 14 34Z' fill='%23FD0EA0' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='14' cy='13' r='4' fill='%23fff'/%3E%3C/svg%3E") 14 34, crosshair !important; }
@@ -1795,19 +1796,17 @@
   if (!mem.sessie) mem.sessie = Math.random().toString(36).slice(2, 10);
   const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
   keep();
-  // de cookiemelding en de balk van de reactielaag zitten elkaar niet in de weg: overlappen ze, dan schuift de balk erboven.
-  // Staat er een venster open, dan zakt de balk terug naar onderen: de cookiemelding ligt dan achter het grijze vlak
+  // de cookiemelding en de balk van de reactielaag staan onder elkaar: overlappen ze, dan staat de cookiemelding boven de balk
   const ck = document.getElementById('cookie'), bar = document.querySelector('.rl-bar');
   const lift = () => {
     let h = 0;
-    if (ck && bar && getComputedStyle(ck).display !== 'none' && !document.querySelector('.modal.on, .pmodal.on')) {
+    if (ck && bar) {
       const c = ck.getBoundingClientRect(), b = bar.getBoundingClientRect();
-      if (c.right > b.left && c.left < b.right) h = innerHeight - c.top - 14 + 10;
+      if (c.width && c.right > b.left && c.left < b.right) h = innerHeight - b.top + 10 - 16;
     }
-    document.documentElement.style.setProperty('--rl-lift', Math.max(0, h) + 'px');
+    document.documentElement.style.setProperty('--ck-lift', Math.max(0, h) + 'px');
   };
-  if (ck) { new MutationObserver(lift).observe(ck, { attributes: true, attributeFilter: ['style'] }); if (window.ResizeObserver) new ResizeObserver(lift).observe(ck); }
-  document.querySelectorAll('.modal, .pmodal').forEach(m => new MutationObserver(lift).observe(m, { attributes: true, attributeFilter: ['class'] }));
+  if (ck && window.ResizeObserver) new ResizeObserver(lift).observe(ck);
   addEventListener('resize', lift); addEventListener('hashchange', () => setTimeout(lift, 50)); lift();
   const post = data => {
     const payload = { ...data, sessie: mem.sessie, website: data.website || '' };
