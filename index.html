@@ -1718,6 +1718,10 @@
   .rl-pin.sent path { fill: #2b2b2b; }
   .rl-pop { position: absolute; width: 300px; max-width: calc(100vw - 24px); background: #fff; border: 3px solid #2b2b2b; border-radius: 14px; padding: 12px; display: grid; gap: 8px; font: 14px system-ui, -apple-system, sans-serif; color: #2b2b2b; box-shadow: 0 8px 0 rgba(0,0,0,.08); }
   .rl-pop textarea, .rl-pop input { width: 100%; border: 2px solid #2b2b2b; border-radius: 8px; padding: 8px 10px; font: inherit; }
+  /* iPhone zoomt in op een veld met tekst kleiner dan 16 pixels en zoomt daarna niet terug: op een touchscreen zijn de velden daarom 16 pixels */
+  @media (pointer: coarse) {
+    .field, .rl-pop textarea, .rl-pop input:not([type="checkbox"]), .pcsplit:not(.big) .pcd, .pcsplit:not(.big) .pcl { font-size: 16px; }
+  }
   .rl-pop textarea { min-height: 90px; resize: vertical; }
   .rl-pop .rl-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .rl-pop .rl-count { font-size: 12px; color: #8c8680; }
