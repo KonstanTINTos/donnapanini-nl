@@ -350,6 +350,8 @@
   .dialog .msg { min-height: 18px; color: var(--wire); font-size: 13px; font-weight: 700; }
   .dialog .linkbtn { border: 0; background: none; text-decoration: underline; cursor: pointer; color: var(--ink); }
   .dialog .linkbtn.later { color: var(--wire); font-weight: 800; margin-top: -4px; }
+  .dialog .linkbtn.acc-link { font-size: 14px; }
+  .dialog .pcacts .acc-link { grid-column: 1 / -1; justify-self: center; padding: 2px 6px; }
   /* postcodescherm: kaart met de tweecijferige postcodegebieden, postcode, thuis of werk */
   .confirm { position: relative; width: min(420px, 100%); max-height: calc(100vh - 32px); overflow: auto; gap: 12px; grid-template-columns: minmax(0, 1fr); }
   .dclose { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 28px; font-weight: 800; line-height: 1; padding: 4px 8px; color: var(--ink); cursor: pointer; }
@@ -584,6 +586,7 @@
       <button class="btn solid" type="button" data-news>Houd me op de hoogte</button>
       <button class="btn solid" type="button" data-order>Bestel</button>
       <button class="linkbtn browse" type="button" data-browse>Ik kijk even rond</button>
+      <button class="linkbtn acc-link" type="button" data-pc-login>Heb je een account? Inloggen</button>
     </div>
     <p class="mb-done" data-mb-done hidden>✓ Check je mail om je inschrijving te bevestigen</p>
     <form class="mailblock" data-mailblock novalidate hidden>
@@ -616,6 +619,7 @@
     <button class="btn solid" data-geo>Toestaan</button>
     <button class="linkbtn" data-show-pc>Voer je postcode zelf in</button>
     <button class="linkbtn later" type="button" data-loc-later>Vul ik in zodra ik bestel</button>
+    <button class="linkbtn acc-link" type="button" data-pc-login>Heb je een account? Inloggen</button>
     <div class="msg" data-locmsg></div>
   </div>
 </div>
@@ -1660,7 +1664,20 @@
       useAddress();
       syncLabels();
     };
-    const logIn = a => { me = a; try { sessionStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} sync(); scrollTo({ top: 0 }); };
+    // Heb je een account? Inloggen: vanuit Je locatie toestaan of het postcodescherm naar inloggen, daarna terug waar je was.
+    // Wachtte er een item, dan gaat het verder: het adres is nu bekend, alleen het moment nog. Konstantinos, 12 december 2026, 11:52
+    let back = '', resume = null;
+    document.querySelectorAll('[data-pc-login]').forEach(b => b.addEventListener('click', () => {
+      resume = pendingAdd; back = currentId();
+      bev.classList.remove('on'); gateMode = false; pendingAdd = null; closeLoc();
+      location.hash = 'account';
+    }));
+    const logIn = a => {
+      me = a; try { sessionStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {}
+      sync();
+      if (back) { const r = resume; location.hash = back; back = ''; resume = null; if (r) setTimeout(() => gate(r), 300); }
+      else scrollTo({ top: 0 });
+    };
     acc.querySelector('[data-do-login]').addEventListener('click', () => logIn({ ...DEMO }));
     const step = n => acc.querySelectorAll('[data-su]').forEach(s => s.hidden = s.dataset.su !== String(n));
     acc.querySelector('[data-su-next]').addEventListener('click', () => step(2));
@@ -2272,6 +2289,7 @@
  "Postcode thuis, cijfers": "Home postcode, numbers", "Postcode thuis, letters": "Home postcode, letters",
  "Aanmelden": "Sign up",
  "Mijn account": "My account",
+ "Heb je een account? Inloggen": "Have an account? Log in",
  "Je naam": "Your name",
  "Je bestelt als": "You're ordering as",
  "Factuur op de bedrijfsnaam van je account": "Invoice in your account's company name",
