@@ -58,6 +58,17 @@
   .status { display: inline-flex; align-items: center; gap: 8px; border: var(--w) solid var(--wire); border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 13.5px; white-space: nowrap; }
   .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--wire); }
   .status.closed { border-color: var(--soft); color: var(--soft); }
+  /* de openingsstatus: kort, en past de kop niet, dan alleen Open of Gesloten. Klik voor de openingstijden. Konstantinos, 12 december 2026, 14:55 */
+  .stwrap { position: relative; display: inline-flex; }
+  .stwrap.gone { display: none !important; }
+  .hright > * { flex: none; }
+  button.status { background: none; font: inherit; font-weight: 700; font-size: 13.5px; color: inherit; cursor: pointer; }
+  button.status.closed { color: var(--soft); }
+  .status .st-short { display: none; }
+  .status.compact .st-full { display: none; }
+  .status.compact .st-short { display: inline; }
+  .st-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; background: var(--bg); border: var(--w) solid var(--wire); border-radius: 12px; padding: 10px 14px; white-space: nowrap; font-size: 13.5px; font-weight: 600; line-height: 1.45; }
+  .st-pop[hidden] { display: none; }
   .status.closed::before { background: var(--soft); }
   .who { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 6px; white-space: nowrap; }
   .who svg { display: inline-block !important; flex: none; width: 16px !important; height: 16px !important; fill: none; stroke: currentColor; stroke-width: 2; }
@@ -966,7 +977,7 @@
     return `<div class="wrap hbar"><div class="hleft">${burger}
       <a class="hlink" href="#nieuwsbrief">Nu in Den Bosch</a></div>
       ${logo}
-      <div class="hright"><span class="status hide-m" data-status translate="no"></span>
+      <div class="hright"><span class="stwrap hide-m"><button type="button" class="status" data-status aria-expanded="false"><span class="st-full" translate="no"></span><span class="st-short" translate="no"></span></button><span class="st-pop" data-st-pop hidden><b>Openingstijden</b><br>Op werkdagen van 11 tot 13 uur</span></span>
       <a class="hlink hide-m" href="#account">Inloggen</a>
       <a class="btn hide-m" href="#account" style="text-decoration:none">Aanmelden</a>
       ${LANG}</div>
@@ -978,17 +989,39 @@
   function openStatus() {
     const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Amsterdam' }));
     const d = now.getDay(), m = now.getHours() * 60 + now.getMinutes(), wk = d > 0 && d < 6;
-    if (wk && m >= 660 && m < 780) return { open: true, text: 'Nu geopend · tot 13:00' };
-    if (wk && m < 660) return { open: false, text: 'Gesloten · open om 11:00' };
-    const next = d >= 1 && d <= 4 ? 'morgen' : 'maandag';
-    return { open: false, text: `Gesloten · ${next} open om 11:00` };
+    if (wk && m >= 660 && m < 780) return { open: true, full: 'Open · tot 13:00', short: 'Open' };
+    if (wk && m < 660) return { open: false, full: 'Gesloten · opent om 11:00', short: 'Gesloten' };
+    return { open: false, full: `Gesloten · opent ${d >= 1 && d <= 4 ? 'morgen' : 'maandag'} 11:00`, short: 'Gesloten' };
+  }
+  // past de status niet tussen het logo en de rest van de kop, dan alleen Open of Gesloten
+  function fitStatus() {
+    document.querySelectorAll('header.site').forEach(h => {
+      const st = h.querySelector('[data-status]'), right = h.querySelector('.hright');
+      if (!st || !right || !h.getBoundingClientRect().width) return;
+      const need = () => { const k = [...right.children].filter(c => c.getBoundingClientRect().width); const g = parseFloat(getComputedStyle(right).columnGap) || 0; return k.reduce((s, c) => s + c.getBoundingClientRect().width, 0) + g * (k.length - 1); };
+      st.classList.remove('compact'); st.parentElement.classList.remove('gone');
+      if (need() > right.clientWidth) st.classList.add('compact');
+      if (need() > right.clientWidth) st.parentElement.classList.add('gone');
+    });
   }
   function syncStatus() {
     const s = openStatus(), T = window.dpT || (x => x);
-    document.querySelectorAll('[data-status]').forEach(el => { el.textContent = s.text.split(' · ').map(T).join(' · '); el.classList.toggle('closed', !s.open); });
+    document.querySelectorAll('[data-status]').forEach(el => {
+      el.querySelector('.st-full').textContent = s.full.split(' · ').map(T).join(' · ');
+      el.querySelector('.st-short').textContent = T(s.short);
+      el.classList.toggle('closed', !s.open);
+    });
+    fitStatus();
   }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-status]');
+    document.querySelectorAll('[data-st-pop]').forEach(p => { if (!b || p !== b.nextElementSibling) { p.hidden = true; p.previousElementSibling.setAttribute('aria-expanded', 'false'); } });
+    if (b) { const p = b.nextElementSibling; p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); }
+  });
   syncStatus(); setInterval(syncStatus, 30000);
-  window.dpSyncStatus = syncStatus;
+  addEventListener('resize', fitStatus);
+  addEventListener('hashchange', () => setTimeout(fitStatus, 60));
+  window.dpSyncStatus = syncStatus; window.dpFitStatus = fitStatus;
 
   /* ---------- carousels ---------- */
   const host = document.getElementById('carousels');
@@ -1757,6 +1790,7 @@
       if (me) { document.querySelector('[data-co-me-name]').textContent = me.name; document.querySelector('[data-co-me-org]').textContent = me.org; }
       useAddress();
       syncLabels();
+      if (window.dpFitStatus) window.dpFitStatus();
     };
     // Heb je een account? Inloggen: vanuit Je locatie toestaan of het postcodescherm naar inloggen, daarna terug waar je was.
     // Wachtte er een item, dan gaat het verder: het adres is nu bekend, alleen het moment nog. Konstantinos, 12 december 2026, 11:52
@@ -2447,12 +2481,14 @@
  "inloggen": "log in",
  "Menu": "Menu",
  "Nu in Den Bosch": "Now in Den Bosch",
- "Nu geopend": "Open now",
+ "Open": "Open",
  "tot 13:00": "until 13:00",
  "Gesloten": "Closed",
- "open om 11:00": "opens at 11:00",
- "morgen open om 11:00": "opens tomorrow at 11:00",
- "maandag open om 11:00": "opens Monday at 11:00",
+ "opent om 11:00": "opens at 11:00",
+ "opent morgen 11:00": "opens tomorrow 11:00",
+ "opent maandag 11:00": "opens Monday 11:00",
+ "Openingstijden": "Opening hours",
+ "Op werkdagen van 11 tot 13 uur": "Weekdays from 11:00 to 13:00",
  "Zakelijk klantaccount aanmaken": "Create a business account",
  "zakelijk klantaccount aanmaken": "create a business account",
  "Donna Panini, naar de landingspagina": "Donna Panini, to the landing page",
