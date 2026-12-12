@@ -1945,12 +1945,14 @@
   // Voorbeeld: twee spelden van bedachte bezoekers, alleen om te laten zien hoe reageren eruitziet. Ze gaan nergens heen
   const exBtn = help.querySelector('.rl-ex');
   const visible = sel => [...document.querySelectorAll(sel)].find(el => el.getBoundingClientRect().width > 0);
+  const box = (el, fx, fy) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.left + b.width * fx + scrollX, y: b.top + b.height * fy + scrollY }; };
   const EX = [
     { naam: 'Donnie78', tekst: 'zinnetje is niet nodig toch?', at: () => {
       // bij de zin "Afmelden kan altijd": de laatste zin van de toestemming bij de nieuwsbrief
       const lab = visible('.page.on label.consent');
       const n = lab && [...lab.childNodes].reverse().find(c => c.nodeType === 3 && c.nodeValue.trim());
-      if (!n) return null;
+      // al ingeschreven, dan is de toestemming weg: de speld valt terug op een zin of kop van de pagina. Konstantinos zag het op 12 december 2026 om 13:47 op een iPad
+      if (!n) return box(visible('.page.on .spiek') || visible('.page.on .lead') || visible('.page.on h1, .page.on h2'), .5, .5);
       const t = n.nodeValue.replace(/\s+$/, ''), i = t.slice(0, -1).lastIndexOf('. ');
       const r = document.createRange();
       r.setStart(n, i >= 0 ? i + 2 : 0); r.setEnd(n, t.length);
@@ -1958,10 +1960,7 @@
       return b ? { x: b.left + b.width / 2 + scrollX, y: b.top + b.height / 2 + scrollY } : null;
     } },
     { naam: 'Mathilda', tekst: 'Kannst du auch Deutsch hinzufügen?', at: () => {
-      const f = visible('.page.on [data-lang]');
-      if (!f) return null;
-      const b = f.getBoundingClientRect();
-      return { x: b.left + b.width / 2 + scrollX, y: b.top + b.height * .7 + scrollY };
+      return box(visible('.page.on [data-lang]') || visible('.page.on [data-logo], .page.on .big-logo'), .5, .7);
     } },
   ];
   function exPos() {
