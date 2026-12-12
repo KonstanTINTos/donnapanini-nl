@@ -57,6 +57,10 @@
   .hlink:hover { border-bottom-color: var(--wire); }
   .status { display: inline-flex; align-items: center; gap: 8px; border: var(--w) solid var(--wire); border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 13.5px; white-space: nowrap; }
   .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--wire); }
+  .status.closed { border-color: var(--soft); color: var(--soft); }
+  .status.closed::before { background: var(--soft); }
+  .who { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 6px; white-space: nowrap; }
+  .who svg { display: inline-block !important; flex: none; width: 16px !important; height: 16px !important; fill: none; stroke: currentColor; stroke-width: 2; }
   .where { border: var(--w) solid var(--wire); border-radius: 999px; padding: 6px 14px; background: transparent; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .cart { position: relative; border: var(--w) solid var(--wire); border-radius: 999px; padding: 6px 14px; background: transparent; cursor: pointer; font-weight: 700; white-space: nowrap; }
   .cart b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 11px; background: var(--wire); color: #fff; font-size: 12px; margin-right: 2px; }
@@ -73,7 +77,7 @@
 
   /* hero */
   .hero { padding: 56px 0 26px; }
-  .hero h1 { font-size: clamp(30px, 4.6vw, 58px); line-height: 1.04; font-weight: 900; letter-spacing: -.01em; max-width: 900px; margin: 0 0 24px; }
+  .hero h1 { font-size: clamp(28px, 3.8vw, 48px); line-height: 1.04; font-weight: 900; letter-spacing: -.01em; max-width: 900px; margin: 0 0 24px; }
   .whenwrap { position: relative; flex: 0 1 270px; display: flex; }
   .when { flex: 1; text-align: left; cursor: pointer; background: transparent; font-weight: 700; white-space: nowrap; }
   .cal { position: absolute; top: calc(100% + 10px); left: 0; z-index: 45; width: 350px; background: var(--bg); padding: 14px 16px 16px; display: none; box-shadow: 0 8px 0 rgba(253,14,160,.12); }
@@ -576,11 +580,7 @@
     <footer class="site wire open"><span class="lbl">Footer</span></footer>
   </div>
 
-  <div class="cookie wire" id="cookie">
-    <p><span class="lbl">Cookiemelding</span><br><span class="note">Hoe we cookies gebruiken</span></p>
-    <button class="btn" data-cookie>Weigeren</button>
-    <button class="btn solid" data-cookie>Accepteren</button>
-  </div>
+  <!-- de cookiemelding met Accepteren en Weigeren is weg: alleen functionele opslag, de uitleg staat op de startpagina en op #cookies. Konstantinos, 12 december 2026, 14:35 -->
 </section>
 
 <!-- postcode: na Toestaan, Voer je postcode zelf in of de hero. Kaart, postcode, thuis of werk, regio, nieuwsbrief als je wilt -->
@@ -966,13 +966,29 @@
     return `<div class="wrap hbar"><div class="hleft">${burger}
       <a class="hlink" href="#nieuwsbrief">Nu in Den Bosch</a></div>
       ${logo}
-      <div class="hright"><span class="status hide-m">Open tot &lt;tijd&gt;</span>
+      <div class="hright"><span class="status hide-m" data-status translate="no"></span>
       <a class="hlink hide-m" href="#account">Inloggen</a>
       <a class="btn hide-m" href="#account" style="text-decoration:none">Aanmelden</a>
       ${LANG}</div>
     </div>`;
   }
   document.querySelectorAll('[data-header]').forEach(h => h.innerHTML = header(h.dataset.header));
+  // openingsstatus: elke doordeweekse dag open van 11 tot 13 uur, Nederlandse tijd. Konstantinos, 12 december 2026, 14:35
+  const DAYNAME = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+  function openStatus() {
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Amsterdam' }));
+    const d = now.getDay(), m = now.getHours() * 60 + now.getMinutes(), wk = d > 0 && d < 6;
+    if (wk && m >= 660 && m < 780) return { open: true, text: 'Nu geopend · tot 13:00' };
+    if (wk && m < 660) return { open: false, text: 'Gesloten · open om 11:00' };
+    const next = d >= 1 && d <= 4 ? 'morgen' : 'maandag';
+    return { open: false, text: `Gesloten · ${next} open om 11:00` };
+  }
+  function syncStatus() {
+    const s = openStatus(), T = window.dpT || (x => x);
+    document.querySelectorAll('[data-status]').forEach(el => { el.textContent = s.text.split(' · ').map(T).join(' · '); el.classList.toggle('closed', !s.open); });
+  }
+  syncStatus(); setInterval(syncStatus, 30000);
+  window.dpSyncStatus = syncStatus;
 
   /* ---------- carousels ---------- */
   const host = document.getElementById('carousels');
@@ -1725,9 +1741,15 @@
     const sync = () => {
       acc.classList.toggle('in', !!me);
       acc.querySelector('[data-acc-name]').textContent = me ? `${me.name} · ${me.org}` : '';
+      // ingelogd: rechtsboven de naam met een poppetje, in de hero "naam · Mijn account". Konstantinos, 12 december 2026, 14:35
+      const T = window.dpT || (s => s);
       document.querySelectorAll('header.site a[href="#account"], .hero-login').forEach(a => {
-        if (a.classList.contains('btn')) a.style.display = me ? 'none' : '';
-        else a.textContent = (window.dpT || (s => s))(me ? 'Mijn account' : 'Inloggen');
+        if (a.classList.contains('btn')) { a.style.display = me ? 'none' : ''; return; }
+        if (!me) { a.textContent = T('Inloggen'); a.removeAttribute('title'); return; }
+        if (a.classList.contains('hero-login')) { a.textContent = me.name + ' · ' + T('Mijn account'); return; }
+        a.innerHTML = '<span class="who"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3"/><path d="M2 15 C2 11 5 9.5 8 9.5 S14 11 14 15"/></svg><span translate="no"></span></span>';
+        a.querySelector('[translate]').textContent = me.name;
+        a.title = T('Mijn account');
       });
       // afrekenen: ingelogd direct het overzicht, boom 5
       document.querySelector('[data-co-me]').hidden = !me;
@@ -2425,7 +2447,12 @@
  "inloggen": "log in",
  "Menu": "Menu",
  "Nu in Den Bosch": "Now in Den Bosch",
- "Open tot <tijd>": "Open until <time>",
+ "Nu geopend": "Open now",
+ "tot 13:00": "until 13:00",
+ "Gesloten": "Closed",
+ "open om 11:00": "opens at 11:00",
+ "morgen open om 11:00": "opens tomorrow at 11:00",
+ "maandag open om 11:00": "opens Monday at 11:00",
  "Zakelijk klantaccount aanmaken": "Create a business account",
  "zakelijk klantaccount aanmaken": "create a business account",
  "Donna Panini, naar de landingspagina": "Donna Panini, to the landing page",
@@ -2758,6 +2785,7 @@
       b.title = to === 'en' ? 'English' : 'Nederlands';
     });
     document.querySelectorAll('[data-nl-lang]').forEach(i => i.value = l);
+    if (window.dpSyncStatus) window.dpSyncStatus();
     try { localStorage.setItem('dp-lang', l); } catch (e) {}
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-lang]')) setLang(lang === 'nl' ? 'en' : 'nl'); });
