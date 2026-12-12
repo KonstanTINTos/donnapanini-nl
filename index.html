@@ -1639,6 +1639,9 @@
     else console.info('[nieuwsbrief] nog geen Brevo-formulier, stap P5', Object.fromEntries(nl));
     f.classList.add('sent');
     msg.textContent = 'Check je mail om je inschrijving te bevestigen';
+    // de speld en het postcodescherm weten dat je al op de nieuwsbrief staat: het adres staat er, dat vinkje staat vast aan
+    Object.assign(subs, { email: mail.value.trim(), nieuwsbrief: true });
+    try { sessionStorage.setItem('dp-inschrijving', JSON.stringify(subs)); } catch (e) {}
   }));
 
   // het e-mailblok: elk vinkje een eigen lijst in Brevo, met double opt-in.
