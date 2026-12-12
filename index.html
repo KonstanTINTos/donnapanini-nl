@@ -294,6 +294,11 @@
   .acc { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 26px 0 60px; }
   .acc .block { margin: 0; display: grid; gap: 10px; align-content: start; }
   .acc .wide { grid-column: 1 / -1; }
+  #account:not(.in) .acc-in, #account.in .acc-out, .su-step[hidden] { display: none; }
+  .su-step { display: grid; gap: 10px; }
+  .field.demo { color: var(--soft); }
+  .acc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .acc-head .linkbtn { border: 0; background: none; cursor: pointer; font: inherit; font-weight: 800; color: var(--wire); text-decoration: underline; }
   .acc h2 { font-size: 22px; }
   .orders .row { display: grid; grid-template-columns: 110px 1fr 90px auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(253,14,160,.25); }
   .orders .acts { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -680,29 +685,38 @@
 <section class="page" id="account" data-title="Zakelijk account">
   <header class="site" data-header="home"></header>
   <div class="wrap acc">
-    <div class="block wire">
+    <!-- demo: de grijze gegevens staan klaar, er wordt niets verstuurd. Konstantinos, 12 december 2026, 11:45 -->
+    <p class="wide note acc-out" style="margin:0">Demo: de grijze gegevens staan klaar. Er wordt niets verstuurd.</p>
+    <div class="block wire acc-out">
       <h2>Inloggen</h2>
-      <input class="field" placeholder="E-mail">
-      <input class="field" placeholder="Wachtwoord" type="password">
-      <button class="btn solid">Inloggen</button>
+      <input class="field demo" type="email" value="demo@bedrijf.nl" placeholder="E-mail" aria-label="E-mail">
+      <input class="field demo" type="password" value="donnapanini" placeholder="Wachtwoord" aria-label="Wachtwoord">
+      <button class="btn solid" type="button" data-do-login>Inloggen</button>
     </div>
-    <div class="block wire">
+    <div class="block wire acc-out" data-signup>
       <h2>Zakelijk klantaccount aanmaken</h2>
-      <input class="field" placeholder="Bedrijfsnaam">
-      <div class="two"><input class="field" placeholder="KvK-nummer"><input class="field" placeholder="Btw-nummer"></div>
-      <input class="field" placeholder="Factuuradres">
-      <input class="field" placeholder="E-mail">
-      <button class="btn solid">Account aanmaken</button>
+      <div class="su-step" data-su="1">
+        <input class="field demo" value="Demo Bedrijf BV" placeholder="Bedrijfsnaam" aria-label="Bedrijfsnaam" data-su-name>
+        <div class="two"><input class="field demo" value="12345678" placeholder="KvK-nummer" aria-label="KvK-nummer"><input class="field demo" value="NL123456789B01" placeholder="Btw-nummer" aria-label="Btw-nummer"></div>
+        <input class="field demo" value="Voorbeeldstraat 1, 5211 AB 's-Hertogenbosch" placeholder="Factuuradres" aria-label="Factuuradres">
+        <input class="field demo" type="email" value="demo@bedrijf.nl" placeholder="E-mail" aria-label="E-mail">
+        <button class="btn solid" type="button" data-su-next>Account aanmaken</button>
+      </div>
+      <div class="su-step" data-su="2" hidden>
+        <p class="mb-done">✓ Check je mail. Daarin staat een link om je wachtwoord te kiezen.</p>
+        <input class="field demo" type="password" value="donnapanini" placeholder="Kies een wachtwoord" aria-label="Kies een wachtwoord">
+        <button class="btn solid" type="button" data-su-done>Wachtwoord opslaan en inloggen</button>
+      </div>
     </div>
 
-    <div class="wide"><span class="lbl">Na inloggen · mijn account</span></div>
+    <div class="wide acc-in acc-head"><span class="lbl">Mijn account · <span data-acc-name translate="no">Demo Bedrijf BV</span></span><button class="hlink linkbtn" type="button" data-logout>Uitloggen</button></div>
 
-    <div class="block wire">
+    <div class="block wire acc-in">
       <h2>Gegevens voor de factuur</h2>
       <div class="line"></div><div class="line" style="width:70%"></div><div class="line" style="width:55%"></div>
       <button class="btn" style="justify-self:start">Aanpassen</button>
     </div>
-    <div class="block wire">
+    <div class="block wire acc-in">
       <h2>Facturen</h2>
       <div class="choice" data-choice>
         <button class="chip on">Per bestelling</button>
@@ -712,14 +726,14 @@
       <input class="field" placeholder="Kostenplaats of referentie op de factuur">
     </div>
 
-    <div class="block wire wide orders">
+    <div class="block wire wide orders acc-in">
       <h2>Eerdere bestellingen</h2>
       <div class="row"><span class="note">dd-mm-jjjj</span><span><div class="line" style="margin:0"></div></span><span>€ x,xx</span><span class="acts"><button class="btn">Bekijken</button><button class="btn solid" onclick="location.hash='bestellen'">Herhalen</button><button class="btn" onclick="location.hash='bestellen'">Aanpassen</button></span></div>
       <div class="row"><span class="note">dd-mm-jjjj</span><span><div class="line" style="margin:0;width:70%"></div></span><span>€ x,xx</span><span class="acts"><button class="btn">Bekijken</button><button class="btn solid" onclick="location.hash='bestellen'">Herhalen</button><button class="btn" onclick="location.hash='bestellen'">Aanpassen</button></span></div>
       <div class="row"><span class="note">dd-mm-jjjj</span><span><div class="line" style="margin:0;width:85%"></div></span><span>€ x,xx</span><span class="acts"><button class="btn">Bekijken</button><button class="btn solid" onclick="location.hash='bestellen'">Herhalen</button><button class="btn" onclick="location.hash='bestellen'">Aanpassen</button></span></div>
     </div>
 
-    <div class="block wire">
+    <div class="block wire acc-in">
       <h2>Groepsbestelling</h2>
       <div class="field" style="color:var(--soft)">donnapanini.nl/groep/…</div>
       <div class="choice" data-choice>
@@ -728,7 +742,7 @@
       </div>
       <button class="btn solid" style="justify-self:start">Link delen</button>
     </div>
-    <div class="block wire">
+    <div class="block wire acc-in">
       <h2>Vooruit en vast plannen</h2>
       <div class="choice" data-choice>
         <button class="chip on">Op een datum</button>
@@ -737,14 +751,14 @@
       <div class="two"><select class="field"><option>Vrijdag</option><option>Maandag</option></select><select class="field"><option>12:00</option><option>12:30</option></select></div>
     </div>
 
-    <div class="block wire">
+    <div class="block wire acc-in">
       <h2>Collega's</h2>
       <div class="opt"><span>Naam collega <span class="tag" style="border-style:solid">beheerder</span></span><span class="note">budget € x,xx</span></div>
       <div class="opt"><span>Naam collega</span><span class="note">budget € x,xx</span></div>
       <div class="opt"><span>Naam collega</span><span class="note">budget € x,xx</span></div>
       <button class="btn" style="justify-self:start">Collega toevoegen</button>
     </div>
-    <div class="block wire">
+    <div class="block wire acc-in">
       <h2>Betalen</h2>
       <p style="margin:0;font-weight:700">Altijd vooraf, niets op rekening</p>
     </div>
@@ -1246,6 +1260,31 @@
     stage.querySelector('.replay').addEventListener('click', () => playFilm(key));
     if (f.after) f.after(stage);
   }
+
+  /* ---------- demo: nep inloggen en nep aanmelden, er wordt niets verstuurd. Konstantinos, 12 december 2026, 11:45 ---------- */
+  (() => {
+    const acc = document.getElementById('account');
+    const KEY = 'dp-demo-account';
+    let name = '';
+    try { name = sessionStorage.getItem(KEY) || ''; } catch (e) {}
+    acc.querySelectorAll('.field.demo').forEach(f => f.addEventListener('input', () => f.classList.remove('demo'), { once: true }));
+    const sync = () => {
+      acc.classList.toggle('in', !!name);
+      acc.querySelector('[data-acc-name]').textContent = name;
+      // in de kop: Inloggen wordt Mijn account, Aanmelden verdwijnt
+      document.querySelectorAll('header.site a[href="#account"], .hero-login').forEach(a => {
+        if (a.classList.contains('btn')) a.style.display = name ? 'none' : '';
+        else a.textContent = (window.dpT || (s => s))(name ? 'Mijn account' : 'Inloggen');
+      });
+    };
+    const logIn = n => { name = n || 'Demo Bedrijf BV'; try { sessionStorage.setItem(KEY, name); } catch (e) {} sync(); scrollTo({ top: 0 }); };
+    acc.querySelector('[data-do-login]').addEventListener('click', () => logIn('Demo Bedrijf BV'));
+    const step = n => acc.querySelectorAll('[data-su]').forEach(s => s.hidden = s.dataset.su !== String(n));
+    acc.querySelector('[data-su-next]').addEventListener('click', () => step(2));
+    acc.querySelector('[data-su-done]').addEventListener('click', () => { logIn(acc.querySelector('[data-su-name]').value.trim()); step(1); });
+    acc.querySelector('[data-logout]').addEventListener('click', () => { name = ''; try { sessionStorage.removeItem(KEY); } catch (e) {} sync(); scrollTo({ top: 0 }); });
+    sync();
+  })();
 
   /* ---------- dag en tijd: werkdagen, bezorgen tussen 11 en 13 uur ---------- */
   const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
@@ -2206,6 +2245,12 @@
  "Postcode werk, cijfers": "Work postcode, numbers", "Postcode werk, letters": "Work postcode, letters",
  "Postcode thuis, cijfers": "Home postcode, numbers", "Postcode thuis, letters": "Home postcode, letters",
  "Aanmelden": "Sign up",
+ "Mijn account": "My account",
+ "Uitloggen": "Log out",
+ "Demo: de grijze gegevens staan klaar. Er wordt niets verstuurd.": "Demo: the grey details are filled in. Nothing is sent.",
+ "✓ Check je mail. Daarin staat een link om je wachtwoord te kiezen.": "✓ Check your email. It has a link to choose your password.",
+ "Kies een wachtwoord": "Choose a password",
+ "Wachtwoord opslaan en inloggen": "Save password and log in",
  "Inloggen": "Log in",
  "inloggen": "log in",
  "Menu": "Menu",
