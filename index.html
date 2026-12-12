@@ -338,7 +338,14 @@
   .start .nl { width: 100%; text-align: left; }
   .start .nl .btn { padding: 13px; font-size: 16px; }
   .start .spiek { margin: 6px 0 0; font-size: 15px; }
-  @media (max-height: 620px) { .start h1 { font-size: 28px; } .start .lead { font-size: 16px; } .start .nl { gap: 8px; } }
+  .start .cookieline { margin: 10px 0 0; font-size: 12.5px; color: var(--soft); }
+  .start .cookieline a { color: inherit; }
+  .cookietext h3 { margin: 6px 0 -6px; font-size: 17px; }
+  .cookietext p { margin: 0; }
+  .cookietext table { border-collapse: collapse; font-size: 14px; width: 100%; }
+  .cookietext th, .cookietext td { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px solid #e6dfd8; }
+  .cookietext td:first-child { font-family: ui-monospace, monospace; font-size: 12.5px; }
+  @media (max-height: 620px) { .start h1 { font-size: 28px; } .start .lead { font-size: 16px; } .start .nl { gap: 8px; } .start .big-logo { width: min(200px, 48vw, 16svh); } .start .cookieline { margin-top: 6px; } }
   .start .spiek a { color: var(--wire); font-weight: 800; }
   /* nieuwsbrief: alleen e-mail, postcode verborgen, toestemming niet vooraf aangevinkt */
   .nl { display: grid; gap: 10px; }
@@ -514,6 +521,7 @@
         <p class="nl-msg" data-nl-msg role="status"></p>
       </form>
       <p class="spiek">Wil je vast even spieken waar het naar toe gaat? <a href="#home">Klik hier voor de site in wording.</a></p>
+      <p class="cookieline">Alleen functionele cookies, geen tracking. <a href="#cookies">Cookieverklaring</a></p>
     </div>
   </div>
 </section>
@@ -803,6 +811,30 @@
       <p>Bedankt voor je bevestiging. We laten van ons horen als er nieuws is: over de site, over de opening en over wanneer we bij jou in de buurt bezorgen.</p>
       <p>Afmelden kan altijd, met de link onderaan elke mail.</p>
       <p><a class="btn solid" href="#start">Bekijk de site</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COOKIEVERKLARING: alleen functionele opslag, informeren volstaat. Konstantinos, 12 december 2026, 14:05 ============ -->
+<section class="page" id="cookies" data-title="Cookieverklaring">
+  <div class="wrap">
+    <div class="simple wire cookietext">
+      <h2 style="font-size:28px">Cookieverklaring</h2>
+      <p>Deze site is van Donna Panini vof in Den Bosch. Vragen? Mail naar <a href="mailto:donny@donnapanini.nl" translate="no">donny@donnapanini.nl</a>.</p>
+      <h3>Wat we gebruiken</h3>
+      <p>Alleen functionele opslag in je browser. Geen cookies van adverteerders, geen tracking en geen statistieken. Daarom vragen we geen toestemming.</p>
+      <table>
+        <tr><th>Naam</th><th>Waarvoor</th><th>Hoe lang</th></tr>
+        <tr><td translate="no">dp-lang</td><td>je taalkeuze</td><td>tot je hem wist</td></tr>
+        <tr><td translate="no">dp-rl-aan, dp-rl-uitleg</td><td>reageren aan of uit, en of je de uitleg al zag</td><td>tot je hem wist</td></tr>
+        <tr><td translate="no">dp-inschrijving, dp-reacties, dp-demo-account</td><td>je inschrijving, je spelden en de demo van inloggen</td><td>tot je het tabblad sluit</td></tr>
+      </table>
+      <h3>Diensten van anderen</h3>
+      <p>De site staat bij GitHub. GitHub kan je IP-adres verwerken om de site te beveiligen. Schrijf je je in, dan gaat je e-mailadres naar Brevo, onze dienst voor de nieuwsbrief. Plaats je een reactie, dan gaat die naar Google, waar we de reacties bewaren.</p>
+      <h3>Wissen</h3>
+      <p>Je wist alles via de instellingen van je browser, bij websitegegevens.</p>
+      <p class="note">Laatst bijgewerkt op 12 december 2026</p>
+      <p><a class="btn" href="#start">Terug</a></p>
     </div>
   </div>
 </section>
@@ -1995,7 +2027,7 @@
   try { seen = localStorage.getItem('dp-rl-uitleg') === '1'; } catch (e) {}
   // de uitleg komt na de preloader, en pas als er geen venster open staat
   // de reactielaag verschijnt pas op de wireframe. Daar eerst het venster Je locatie toestaan, daarna de uitleg
-  const offPage = () => ['', 'start', 'bevestigd'].includes(location.hash.slice(1));
+  const offPage = () => ['', 'start', 'bevestigd', 'cookies'].includes(location.hash.slice(1));
   let arrived = offPage() ? 0 : Date.now();
   const syncOff = () => { const off = offPage(); if (!off && document.body.classList.contains('rl-off')) arrived = Date.now(); document.body.classList.toggle('rl-off', off); if (off) closeOpen(); };
   addEventListener('hashchange', syncOff); syncOff();
@@ -2289,6 +2321,25 @@
  "Postcode thuis, cijfers": "Home postcode, numbers", "Postcode thuis, letters": "Home postcode, letters",
  "Aanmelden": "Sign up",
  "Mijn account": "My account",
+ "Alleen functionele cookies, geen tracking.": "Functional cookies only, no tracking.",
+ "Cookieverklaring": "Cookie statement",
+ "Deze site is van Donna Panini vof in Den Bosch. Vragen? Mail naar": "This site belongs to Donna Panini vof in Den Bosch. Questions? Email",
+ "Wat we gebruiken": "What we use",
+ "Alleen functionele opslag in je browser. Geen cookies van adverteerders, geen tracking en geen statistieken. Daarom vragen we geen toestemming.": "Only functional storage in your browser. No advertising cookies, no tracking and no statistics. That's why we don't ask for consent.",
+ "Naam": "Name",
+ "Waarvoor": "Purpose",
+ "Hoe lang": "How long",
+ "je taalkeuze": "your language choice",
+ "tot je hem wist": "until you clear it",
+ "reageren aan of uit, en of je de uitleg al zag": "reacting on or off, and whether you saw the explanation",
+ "je inschrijving, je spelden en de demo van inloggen": "your sign-up, your pins and the login demo",
+ "tot je het tabblad sluit": "until you close the tab",
+ "Diensten van anderen": "Services of others",
+ "De site staat bij GitHub. GitHub kan je IP-adres verwerken om de site te beveiligen. Schrijf je je in, dan gaat je e-mailadres naar Brevo, onze dienst voor de nieuwsbrief. Plaats je een reactie, dan gaat die naar Google, waar we de reacties bewaren.": "The site is hosted by GitHub. GitHub may process your IP address to keep the site secure. If you sign up, your email address goes to Brevo, our newsletter service. If you leave a reaction, it goes to Google, where we store the reactions.",
+ "Wissen": "Clearing",
+ "Je wist alles via de instellingen van je browser, bij websitegegevens.": "You can clear everything in your browser settings, under website data.",
+ "Laatst bijgewerkt op 12 december 2026": "Last updated on 12 December 2026",
+ "Terug": "Back",
  "Heb je een account? Inloggen": "Have an account? Log in",
  "Je naam": "Your name",
  "Je bestelt als": "You're ordering as",
