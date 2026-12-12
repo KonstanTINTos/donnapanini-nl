@@ -347,7 +347,10 @@
   .cookietext td:first-child { font-family: ui-monospace, monospace; font-size: 12.5px; }
   .cookietext td.plain { font-family: inherit; font-size: 14px; }
   .cookietext > p:last-child { margin-top: 14px; }
-  .ck-more summary { cursor: pointer; font-weight: 800; color: var(--wire); margin: 2px 0 8px; }
+  /* de tabel klapt open met een onopvallend linkje in de tekst. Konstantinos, 12 december 2026, 14:21 */
+  .ck-more summary { display: none; }
+  .ck-toggle { color: var(--soft); font-size: .85em; white-space: nowrap; }
+  .ck-more:not([open]) { display: none; }
   @media (max-height: 620px) { .start h1 { font-size: 28px; } .start .lead { font-size: 16px; } .start .nl { gap: 8px; } .start .big-logo { width: min(200px, 48vw, 16svh); } .start .cookieline { margin-top: 6px; } }
   .start .spiek a { color: var(--wire); font-weight: 800; white-space: nowrap; }
   /* de spiekzin mag breder dan het formulier, zodat hij op een groot scherm op één regel past. De link breekt nooit. Konstantinos, 12 december 2026, 14:11 */
@@ -827,7 +830,7 @@
       <h2 style="font-size:28px">Cookieverklaring</h2>
       <p>Deze site is van Donna Panini vof in Den Bosch. Vragen? Mail naar <a href="mailto:donny@donnapanini.nl" translate="no">donny@donnapanini.nl</a>.</p>
       <h3>Wat we gebruiken</h3>
-      <p>Alleen functionele opslag in je browser. Geen cookies van adverteerders, geen tracking en geen statistieken. Daarom vragen we geen toestemming.</p>
+      <p>Alleen functionele opslag in je browser. Geen cookies van adverteerders, geen tracking en geen statistieken. Daarom vragen we geen toestemming. <a href="#" class="ck-toggle" data-ck-toggle>Meer informatie</a></p>
       <details class="ck-more"><summary>Bekijk welke opslag</summary>
       <table>
         <tr><th>Naam</th><th>Waarvoor</th><th>Hoe lang</th></tr>
@@ -854,7 +857,7 @@
       <h2 style="font-size:28px">Privacyverklaring</h2>
       <p>Donna Panini vof in Den Bosch is verantwoordelijk voor je gegevens op deze site. Vragen of verzoeken? Mail naar <a href="mailto:donny@donnapanini.nl" translate="no">donny@donnapanini.nl</a>.</p>
       <h3>Wat we bewaren en waarom</h3>
-      <p>Alleen wat je zelf invult, en alleen met jouw toestemming.</p>
+      <p>Alleen wat je zelf invult, en alleen met jouw toestemming. <a href="#" class="ck-toggle" data-ck-toggle>Meer informatie</a></p>
       <details class="ck-more"><summary>Bekijk welke gegevens</summary>
       <table>
         <tr><th>Wanneer</th><th>Welke gegevens</th><th>Hoe lang</th></tr>
@@ -1759,6 +1762,13 @@
     sync();
   })();
 
+  document.querySelectorAll('[data-ck-toggle]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const d = a.closest('p').nextElementSibling;
+    d.open = !d.open;
+    a.textContent = (window.dpT || (s => s))(d.open ? 'Minder informatie' : 'Meer informatie');
+  }));
+
   /* ---------- afrekenen: e-mail en telefoonnummer, het account als eerste keuze. Boom 5 ---------- */
   document.querySelector('[data-co-submit]').addEventListener('click', () => {
     const mail = document.querySelector('[data-co-mail]'), tel = document.querySelector('[data-co-tel]'), msg = document.querySelector('[data-co-msg]');
@@ -2356,6 +2366,8 @@
  "Postcode thuis, cijfers": "Home postcode, numbers", "Postcode thuis, letters": "Home postcode, letters",
  "Aanmelden": "Sign up",
  "Mijn account": "My account",
+ "Meer informatie": "More information",
+ "Minder informatie": "Less information",
  "Bekijk welke opslag": "See which storage",
  "Bekijk welke gegevens": "See which data",
  "Wat we met je gegevens doen, staat in de": "What we do with your data is in the",
