@@ -341,6 +341,7 @@
   .dialog form { display: grid; gap: 10px; }
   .dialog .msg { min-height: 18px; color: var(--wire); font-size: 13px; font-weight: 700; }
   .dialog .linkbtn { border: 0; background: none; text-decoration: underline; cursor: pointer; color: var(--ink); }
+  .dialog .linkbtn.later { color: var(--wire); font-weight: 800; margin-top: -4px; }
   /* postcodescherm: kaart met de tweecijferige postcodegebieden, postcode, thuis of werk */
   .confirm { position: relative; width: min(420px, 100%); max-height: calc(100vh - 32px); overflow: auto; gap: 12px; grid-template-columns: minmax(0, 1fr); }
   .dclose { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 28px; font-weight: 800; line-height: 1; padding: 4px 8px; color: var(--ink); cursor: pointer; }
@@ -606,6 +607,7 @@
     <p class="note">Sla het typen over en zie of we bij jou bezorgen</p>
     <button class="btn solid" data-geo>Toestaan</button>
     <button class="linkbtn" data-show-pc>Voer je postcode zelf in</button>
+    <button class="linkbtn later" type="button" data-loc-later>Vul ik in zodra ik bestel</button>
     <div class="msg" data-locmsg></div>
   </div>
 </div>
@@ -1624,6 +1626,8 @@
       { timeout: 8000, maximumAge: 600000 });
   });
   loc.querySelector('[data-show-pc]').addEventListener('click', () => openConfirm({}));
+  // Vul ik in zodra ik bestel: het venster sluit. Bij het eerste item vraagt de site het adres alsnog, boom 4
+  loc.querySelector('[data-loc-later]').addEventListener('click', closeLoc);
   loc.addEventListener('click', e => { if (e.target === loc) closeLoc(); });
   // de hero: dezelfde stap, met de postcode al ingevuld
   document.querySelector('[data-hero]').addEventListener('submit', e => {
@@ -2281,6 +2285,7 @@
  "Sla het typen over en zie of we bij jou bezorgen": "Skip the typing and see if we deliver to you",
  "Toestaan": "Allow",
  "Voer je postcode zelf in": "Enter your postcode yourself",
+ "Vul ik in zodra ik bestel": "I'll fill it in when I order",
  "Ik kijk even rond": "Just browsing",
  "Postcode, bijvoorbeeld 5211 AB": "Postcode, for example 5211 AB",
  "Verder": "Continue",
