@@ -381,6 +381,7 @@
   @keyframes rksmoke { 0%, 18% { transform: scale(.2); opacity: 0; } 30% { transform: scale(1); opacity: .9; } 60% { transform: scale(2.1) translateY(-1px); opacity: 0; } 100% { opacity: 0; } }
 
   .pcacts .btn { padding: 12px 8px; }
+  .dialog .pcacts .browse { grid-column: 1 / -1; justify-self: center; margin-top: 4px; padding: 6px; color: var(--wire); font-weight: 800; }
   .pcacts .btn[aria-expanded="true"] { background: transparent; color: var(--ink); }
   .pcmap { width: min(230px, 64%); margin: 0 auto; }
   .pcmap svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -571,6 +572,7 @@
     <div class="pcacts" data-acts>
       <button class="btn solid" type="button" data-news>Houd me op de hoogte</button>
       <button class="btn solid" type="button" data-order>Bestel</button>
+      <button class="linkbtn browse" type="button" data-browse>Ik kijk even rond</button>
     </div>
     <p class="mb-done" data-mb-done hidden>✓ Check je mail om je inschrijving te bevestigen</p>
     <form class="mailblock" data-mailblock novalidate hidden>
@@ -1536,6 +1538,8 @@
   }
   function closeBev() { save(); bev.classList.remove('on'); gateMode = false; pendingAdd = null; }
   bev.querySelector('[data-close-bev]').addEventListener('click', closeBev);
+  // Ik kijk even rond: het scherm sluit, net als het kruisje, en de postcode blijft bewaard
+  bev.querySelector('[data-browse]').addEventListener('click', closeBev);
   bev.addEventListener('click', e => { if (e.target === bev) closeBev(); });
   bev.querySelector('[data-news]').addEventListener('click', () => { if (save()) showMail(true); });
   bev.querySelector('[data-news-back]').addEventListener('click', () => showMail(false));
@@ -2261,6 +2265,7 @@
  "Sla het typen over en zie of we bij jou bezorgen": "Skip the typing and see if we deliver to you",
  "Toestaan": "Allow",
  "Voer je postcode zelf in": "Enter your postcode yourself",
+ "Ik kijk even rond": "Just browsing",
  "Postcode, bijvoorbeeld 5211 AB": "Postcode, for example 5211 AB",
  "Verder": "Continue",
  "Even zoeken…": "Looking…",
