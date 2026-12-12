@@ -345,6 +345,9 @@
   .cookietext table { border-collapse: collapse; font-size: 14px; width: 100%; }
   .cookietext th, .cookietext td { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px solid #e6dfd8; }
   .cookietext td:first-child { font-family: ui-monospace, monospace; font-size: 12.5px; }
+  .cookietext td.plain { font-family: inherit; font-size: 14px; }
+  .cookietext > p:last-child { margin-top: 14px; }
+  .ck-more summary { cursor: pointer; font-weight: 800; color: var(--wire); margin: 2px 0 8px; }
   @media (max-height: 620px) { .start h1 { font-size: 28px; } .start .lead { font-size: 16px; } .start .nl { gap: 8px; } .start .big-logo { width: min(200px, 48vw, 16svh); } .start .cookieline { margin-top: 6px; } }
   .start .spiek a { color: var(--wire); font-weight: 800; white-space: nowrap; }
   /* de spiekzin mag breder dan het formulier, zodat hij op een groot scherm op één regel past. De link breekt nooit. Konstantinos, 12 december 2026, 14:11 */
@@ -523,7 +526,7 @@
         <p class="nl-msg" data-nl-msg role="status"></p>
       </form>
       <p class="spiek">Wil je vast even spieken waar het naar toe gaat? <a href="#home">Klik hier voor de site in wording.</a></p>
-      <p class="cookieline">Alleen functionele cookies, geen tracking. <a href="#cookies">Cookieverklaring</a></p>
+      <p class="cookieline">Alleen functionele cookies, geen tracking. <a href="#cookies">Cookieverklaring</a> · <a href="#privacy">Privacy</a></p>
     </div>
   </div>
 </section>
@@ -825,16 +828,46 @@
       <p>Deze site is van Donna Panini vof in Den Bosch. Vragen? Mail naar <a href="mailto:donny@donnapanini.nl" translate="no">donny@donnapanini.nl</a>.</p>
       <h3>Wat we gebruiken</h3>
       <p>Alleen functionele opslag in je browser. Geen cookies van adverteerders, geen tracking en geen statistieken. Daarom vragen we geen toestemming.</p>
+      <details class="ck-more"><summary>Bekijk welke opslag</summary>
       <table>
         <tr><th>Naam</th><th>Waarvoor</th><th>Hoe lang</th></tr>
         <tr><td translate="no">dp-lang</td><td>je taalkeuze</td><td>tot je hem wist</td></tr>
         <tr><td translate="no">dp-rl-aan, dp-rl-uitleg</td><td>reageren aan of uit, en of je de uitleg al zag</td><td>tot je hem wist</td></tr>
         <tr><td translate="no">dp-inschrijving, dp-reacties, dp-demo-account</td><td>je inschrijving, je spelden en de demo van inloggen</td><td>tot je het tabblad sluit</td></tr>
       </table>
+      </details>
       <h3>Diensten van anderen</h3>
       <p>De site staat bij GitHub. GitHub kan je IP-adres verwerken om de site te beveiligen. Schrijf je je in, dan gaat je e-mailadres naar Brevo, onze dienst voor de nieuwsbrief. Plaats je een reactie, dan gaat die naar Google, waar we de reacties bewaren.</p>
       <h3>Wissen</h3>
       <p>Je wist alles via de instellingen van je browser, bij websitegegevens.</p>
+      <p>Wat we met je gegevens doen, staat in de <a href="#privacy">privacyverklaring</a>.</p>
+      <p class="note">Laatst bijgewerkt op 12 december 2026</p>
+      <p><a class="btn" href="#start">Terug</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRIVACYVERKLARING: AVG, eenvoudig en kort. Konstantinos, 12 december 2026, 14:13 ============ -->
+<section class="page" id="privacy" data-title="Privacyverklaring">
+  <div class="wrap">
+    <div class="simple wire cookietext">
+      <h2 style="font-size:28px">Privacyverklaring</h2>
+      <p>Donna Panini vof in Den Bosch is verantwoordelijk voor je gegevens op deze site. Vragen of verzoeken? Mail naar <a href="mailto:donny@donnapanini.nl" translate="no">donny@donnapanini.nl</a>.</p>
+      <h3>Wat we bewaren en waarom</h3>
+      <p>Alleen wat je zelf invult, en alleen met jouw toestemming.</p>
+      <details class="ck-more"><summary>Bekijk welke gegevens</summary>
+      <table>
+        <tr><th>Wanneer</th><th>Welke gegevens</th><th>Hoe lang</th></tr>
+        <tr><td class="plain">Je schrijft je in voor de nieuwsbrief of om de site te volgen</td><td>e-mailadres, postcode en taal, om je mails te sturen</td><td>tot je je afmeldt</td></tr>
+        <tr><td class="plain">Je plaatst een reactie op de site</td><td>je reactie, de plek op de pagina en je schermbreedte. Je naam en e-mailadres alleen als je ze invult</td><td>tot de nieuwe site live staat, daarna wissen we ze</td></tr>
+        <tr><td class="plain">Je logt in of maakt een account</td><td>niets: dat is nu een demo</td><td>—</td></tr>
+      </table>
+      </details>
+      <h3>Wie helpt ons</h3>
+      <p>Brevo verstuurt de nieuwsbrief. Google bewaart de reacties. GitHub host de site. Zij werken voor ons en gebruiken je gegevens niet voor zichzelf. Google en GitHub zijn Amerikaanse bedrijven en kunnen gegevens buiten de EU verwerken, met de afspraken die de EU daarvoor goedkeurt. We verkopen niets door.</p>
+      <h3>Jouw rechten</h3>
+      <p>Je mag je gegevens inzien, laten aanpassen of laten wissen, en je toestemming intrekken. Afmelden kan met de link onderaan elke mail. Voor de rest mail je ons, en binnen een maand is het geregeld. Ben je niet tevreden, dan kun je klagen bij de Autoriteit Persoonsgegevens.</p>
+      <p>Over cookies: zie de <a href="#cookies">cookieverklaring</a>.</p>
       <p class="note">Laatst bijgewerkt op 12 december 2026</p>
       <p><a class="btn" href="#start">Terug</a></p>
     </div>
@@ -2029,7 +2062,7 @@
   try { seen = localStorage.getItem('dp-rl-uitleg') === '1'; } catch (e) {}
   // de uitleg komt na de preloader, en pas als er geen venster open staat
   // de reactielaag verschijnt pas op de wireframe. Daar eerst het venster Je locatie toestaan, daarna de uitleg
-  const offPage = () => ['', 'start', 'bevestigd', 'cookies'].includes(location.hash.slice(1));
+  const offPage = () => ['', 'start', 'bevestigd', 'cookies', 'privacy'].includes(location.hash.slice(1));
   let arrived = offPage() ? 0 : Date.now();
   const syncOff = () => { const off = offPage(); if (!off && document.body.classList.contains('rl-off')) arrived = Date.now(); document.body.classList.toggle('rl-off', off); if (off) closeOpen(); };
   addEventListener('hashchange', syncOff); syncOff();
@@ -2323,6 +2356,31 @@
  "Postcode thuis, cijfers": "Home postcode, numbers", "Postcode thuis, letters": "Home postcode, letters",
  "Aanmelden": "Sign up",
  "Mijn account": "My account",
+ "Bekijk welke opslag": "See which storage",
+ "Bekijk welke gegevens": "See which data",
+ "Wat we met je gegevens doen, staat in de": "What we do with your data is in the",
+ "privacyverklaring": "privacy statement",
+ "cookieverklaring": "cookie statement",
+ "Privacy": "Privacy",
+ "Privacyverklaring": "Privacy statement",
+ "Donna Panini vof in Den Bosch is verantwoordelijk voor je gegevens op deze site. Vragen of verzoeken? Mail naar": "Donna Panini vof in Den Bosch is responsible for your data on this site. Questions or requests? Email",
+ "Wat we bewaren en waarom": "What we keep and why",
+ "Alleen wat je zelf invult, en alleen met jouw toestemming.": "Only what you fill in yourself, and only with your consent.",
+ "Wanneer": "When",
+ "Welke gegevens": "Which data",
+ "Je schrijft je in voor de nieuwsbrief of om de site te volgen": "You sign up for the newsletter or to follow the site",
+ "e-mailadres, postcode en taal, om je mails te sturen": "email address, postcode and language, to send you emails",
+ "tot je je afmeldt": "until you unsubscribe",
+ "Je plaatst een reactie op de site": "You leave a reaction on the site",
+ "je reactie, de plek op de pagina en je schermbreedte. Je naam en e-mailadres alleen als je ze invult": "your reaction, the spot on the page and your screen width. Your name and email address only if you fill them in",
+ "tot de nieuwe site live staat, daarna wissen we ze": "until the new site is live, then we delete them",
+ "Je logt in of maakt een account": "You log in or create an account",
+ "niets: dat is nu een demo": "nothing: it is a demo for now",
+ "Wie helpt ons": "Who helps us",
+ "Brevo verstuurt de nieuwsbrief. Google bewaart de reacties. GitHub host de site. Zij werken voor ons en gebruiken je gegevens niet voor zichzelf. Google en GitHub zijn Amerikaanse bedrijven en kunnen gegevens buiten de EU verwerken, met de afspraken die de EU daarvoor goedkeurt. We verkopen niets door.": "Brevo sends the newsletter. Google stores the reactions. GitHub hosts the site. They work for us and don't use your data for themselves. Google and GitHub are American companies and may process data outside the EU, under arrangements the EU approves for this. We never sell anything on.",
+ "Jouw rechten": "Your rights",
+ "Je mag je gegevens inzien, laten aanpassen of laten wissen, en je toestemming intrekken. Afmelden kan met de link onderaan elke mail. Voor de rest mail je ons, en binnen een maand is het geregeld. Ben je niet tevreden, dan kun je klagen bij de Autoriteit Persoonsgegevens.": "You may view, correct or delete your data, and withdraw your consent. You can unsubscribe with the link at the bottom of every email. For anything else, email us and it will be done within a month. Not satisfied? You can complain to the Dutch Data Protection Authority.",
+ "Over cookies: zie de": "About cookies: see the",
  "Alleen functionele cookies, geen tracking.": "Functional cookies only, no tracking.",
  "Cookieverklaring": "Cookie statement",
  "Deze site is van Donna Panini vof in Den Bosch. Vragen? Mail naar": "This site belongs to Donna Panini vof in Den Bosch. Questions? Email",
