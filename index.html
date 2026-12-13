@@ -560,7 +560,7 @@
     <div class="hero">
       <h1>De lekkerste lunch op kantoor, bezorgd tussen 11 en 13 uur</h1>
       <form data-hero>
-        <input class="field" data-hero-pc placeholder="Postcode" aria-label="Postcode" autocomplete="postal-code">
+        <input class="field" type="text" name="postcode" data-hero-pc placeholder="Postcode" aria-label="Postcode" autocomplete="postal-code" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" spellcheck="false">
         <div class="whenwrap">
           <button type="button" class="field when" data-when aria-haspopup="dialog">Kies dag en tijd ▾</button>
           <div class="cal wire" data-cal role="dialog" aria-label="Kies dag en tijd van bezorgen"></div>
@@ -603,8 +603,8 @@
     <button class="dclose" type="button" data-close-bev aria-label="Sluiten">×</button>
     <div class="pcmap" data-map></div>
     <div class="pcmain">
-      <span class="pcsplit big" data-pcs="main"><input class="pcd" inputmode="numeric" placeholder="1234" aria-label="Postcode, cijfers" autocomplete="postal-code"><input class="pcl" maxlength="2" placeholder="AB" aria-label="Postcode, letters" autocomplete="off" autocapitalize="characters"></span>
-      <input class="pcnr" data-pc-nr maxlength="6" placeholder="Nr" aria-label="Huisnummer" autocomplete="off">
+      <span class="pcsplit big" data-pcs="main"><input class="pcd" type="text" name="postcode-cijfers" inputmode="numeric" placeholder="1234" aria-label="Postcode, cijfers" autocomplete="postal-code" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" spellcheck="false"><input class="pcl" type="text" name="postcode-letters" maxlength="2" placeholder="AB" aria-label="Postcode, letters" autocomplete="off" autocapitalize="characters" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" spellcheck="false"></span>
+      <input class="pcnr" type="text" name="huisnummer" data-pc-nr maxlength="6" placeholder="Nr" aria-label="Huisnummer" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" spellcheck="false">
     </div>
     <div class="seg" role="radiogroup" aria-label="Postcode van">
       <button type="button" role="radio" data-slot="werk" aria-checked="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17 V3 H12 V17 M12 8 H16 V17 M2 17 H18 M7 6.5 H9 M7 9.5 H9 M7 12.5 H9"/></svg>Werk</button>
@@ -612,7 +612,7 @@
     </div>
     <div class="pcother" data-other hidden>
       <label class="pcwork"><input type="checkbox" data-work-on><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17 V3 H12 V17 M12 8 H16 V17 M2 17 H18 M7 6.5 H9 M7 9.5 H9 M7 12.5 H9"/></svg>Werk</label>
-      <span class="pcsplit" data-pcs="other"><input class="pcd" inputmode="numeric" placeholder="1234" aria-label="Postcode werk, cijfers" autocomplete="off"><input class="pcl" maxlength="2" placeholder="AB" aria-label="Postcode werk, letters" autocomplete="off" autocapitalize="characters"></span>
+      <span class="pcsplit" data-pcs="other"><input class="pcd" type="text" name="postcode-werk-cijfers" inputmode="numeric" placeholder="1234" aria-label="Postcode werk, cijfers" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" spellcheck="false"><input class="pcl" type="text" name="postcode-werk-letters" maxlength="2" placeholder="AB" aria-label="Postcode werk, letters" autocomplete="off" autocapitalize="characters" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" spellcheck="false"></span>
     </div>
     <div class="pcacts" data-acts>
       <button class="btn solid" type="button" data-news>Houd me op de hoogte</button>
@@ -728,9 +728,12 @@
     <p class="wide note acc-out" style="margin:0">Demo: de grijze gegevens staan klaar. Er wordt niets verstuurd.</p>
     <div class="block wire acc-out">
       <h2>Inloggen</h2>
-      <input class="field demo" type="email" value="danny@vvblc.nl" placeholder="E-mail" aria-label="E-mail">
-      <input class="field demo" type="password" value="donnapanini" placeholder="Wachtwoord" aria-label="Wachtwoord">
+      <!-- een eigen formulier: een wachtwoordbeheerder koppelt het wachtwoord dan niet aan de postcode. Konstantinos, 13 december 2026, 15:12 -->
+      <form class="acc-form" onsubmit="return false" style="display:contents">
+      <input class="field demo" type="email" name="username" value="danny@vvblc.nl" placeholder="E-mail" aria-label="E-mail" autocomplete="username">
+      <input class="field demo" type="password" name="password" value="donnapanini" placeholder="Wachtwoord" aria-label="Wachtwoord" autocomplete="current-password">
       <button class="btn solid" type="button" data-do-login>Inloggen</button>
+      </form>
     </div>
     <div class="block wire acc-out" data-signup>
       <h2>Zakelijk klantaccount aanmaken</h2>
@@ -744,7 +747,7 @@
       </div>
       <div class="su-step" data-su="2" hidden>
         <p class="mb-done">✓ Check je mail. Daarin staat een link om je wachtwoord te kiezen.</p>
-        <input class="field demo" type="password" value="donnapanini" placeholder="Kies een wachtwoord" aria-label="Kies een wachtwoord">
+        <form class="acc-form" onsubmit="return false" style="display:contents"><input class="field demo" type="password" name="new-password" value="donnapanini" placeholder="Kies een wachtwoord" aria-label="Kies een wachtwoord" autocomplete="new-password"></form>
         <button class="btn solid" type="button" data-su-done>Wachtwoord opslaan en inloggen</button>
       </div>
     </div>
@@ -1910,7 +1913,8 @@
     toast.classList.remove('on');
     // het venster voor de locatie opent pas als de preloader weg is
     // via een link naar een speld: geen venster ervoor
-    if (id === 'home' && !locAsked && region === null && !location.search.includes('speld=')) { locAsked = true; window.dpAfterPre(() => setTimeout(() => { if (currentId() === 'home' && !bev.classList.contains('on')) openLoc(); }, 450)); }
+    // op een telefoon of tablet geen venster Je locatie toestaan: daar vindt de site de postcode niet. Bij het eerste item vraagt hij het adres, boom 4. Konstantinos, 13 december 2026, 15:12
+    if (id === 'home' && !locAsked && region === null && !location.search.includes('speld=') && !matchMedia('(pointer: coarse)').matches) { locAsked = true; window.dpAfterPre(() => setTimeout(() => { if (currentId() === 'home' && !bev.classList.contains('on')) openLoc(); }, 450)); }
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p === page));
     if (id !== 'bestellen') closeProduct();
     if (!pmodal.classList.contains('on')) scrollTo({ top: 0 });
