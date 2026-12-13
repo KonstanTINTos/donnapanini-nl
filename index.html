@@ -109,6 +109,13 @@
   .cal .done { width: 100%; margin-top: 12px; }
   .hero form { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
   .hero .field { flex: 1 1 260px; }
+  /* geen venster bij binnenkomst: de hero is de stap. In het postcodeveld een speldje voor je locatie, niet op een touchscreen. Konstantinos, 13 december 2026, 15:22 */
+  .pcwrap { position: relative; display: flex; flex: 1 1 260px; min-width: 0; }
+  .pcwrap .field { flex: 1 1 auto; width: 100%; padding-right: 46px; }
+  .pcgeo { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; border-radius: 50%; }
+  .pcgeo:hover { background: rgba(253,14,160,.1); }
+  .pcgeo svg { width: 18px; height: 22px; fill: none; stroke: var(--wire); stroke-width: 2.2; }
+  @media (pointer: coarse) { .pcgeo { display: none; } .pcwrap .field { padding-right: 12px; } }
   .hero-login { display: inline-block; margin-top: 16px; color: var(--wire); font-weight: 900; font-size: 20px; text-decoration: none; border-bottom: 3px solid transparent; }
   .hero-login:hover { border-bottom-color: var(--wire); }
 
@@ -560,7 +567,7 @@
     <div class="hero">
       <h1>De lekkerste lunch op kantoor, bezorgd tussen 11 en 13 uur</h1>
       <form data-hero>
-        <input class="field" type="text" name="postcode" data-hero-pc placeholder="Postcode" aria-label="Postcode" autocomplete="postal-code" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" spellcheck="false">
+        <span class="pcwrap"><input class="field" type="text" name="postcode" data-hero-pc placeholder="Postcode" aria-label="Postcode" autocomplete="postal-code" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other" spellcheck="false"><button type="button" class="pcgeo" data-hero-geo aria-label="Gebruik mijn locatie" title="Gebruik mijn locatie"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 22 C10 22 2 14 2 8.5 a8 8 0 0 1 16 0 C18 14 10 22 10 22Z"/><circle cx="10" cy="8.5" r="2.8"/></svg></button></span>
         <div class="whenwrap">
           <button type="button" class="field when" data-when aria-haspopup="dialog">Kies dag en tijd ▾</button>
           <div class="cal wire" data-cal role="dialog" aria-label="Kies dag en tijd van bezorgen"></div>
@@ -617,7 +624,6 @@
     <div class="pcacts" data-acts>
       <button class="btn solid" type="button" data-news>Houd me op de hoogte</button>
       <button class="btn solid" type="button" data-order>Bestel</button>
-      <button class="linkbtn browse" type="button" data-browse>Ik kijk even rond</button>
       <button class="linkbtn acc-link" type="button" data-pc-login>Heb je een account? Inloggen</button>
     </div>
     <p class="mb-done" data-mb-done hidden>✓ Check je mail om je inschrijving te bevestigen</p>
@@ -1704,8 +1710,6 @@
   }
   function closeBev() { save(); bev.classList.remove('on'); gateMode = false; pendingAdd = null; }
   bev.querySelector('[data-close-bev]').addEventListener('click', closeBev);
-  // Ik kijk even rond: het scherm sluit, net als het kruisje, en de postcode blijft bewaard
-  bev.querySelector('[data-browse]').addEventListener('click', closeBev);
   bev.addEventListener('click', e => { if (e.target === bev) closeBev(); });
   bev.querySelector('[data-news]').addEventListener('click', () => { if (save()) showMail(true); });
   bev.querySelector('[data-news-back]').addEventListener('click', () => showMail(false));
@@ -1854,6 +1858,8 @@
       { timeout: 8000, maximumAge: 600000 });
   });
   loc.querySelector('[data-show-pc]').addEventListener('click', () => openConfirm({}));
+  // het speldje in de hero: hetzelfde als Toestaan
+  document.querySelector('[data-hero-geo]').addEventListener('click', () => loc.querySelector('[data-geo]').click());
   // Vul ik in zodra ik bestel: het venster sluit. Bij het eerste item vraagt de site het adres alsnog, boom 4
   loc.querySelector('[data-loc-later]').addEventListener('click', closeLoc);
   loc.addEventListener('click', e => { if (e.target === loc) closeLoc(); });
@@ -1913,7 +1919,7 @@
     // het venster voor de locatie opent pas als de preloader weg is
     // via een link naar een speld: geen venster ervoor
     // op een telefoon of tablet geen venster Je locatie toestaan: daar vindt de site de postcode niet. Bij het eerste item vraagt hij het adres, boom 4. Konstantinos, 13 december 2026, 15:12
-    if (id === 'home' && !locAsked && region === null && !location.search.includes('speld=') && !matchMedia('(pointer: coarse)').matches) { locAsked = true; window.dpAfterPre(() => setTimeout(() => { if (currentId() === 'home' && !bev.classList.contains('on')) openLoc(); }, 450)); }
+    if (false && id === 'home' && !locAsked && region === null) { locAsked = true; window.dpAfterPre(() => setTimeout(() => { if (currentId() === 'home' && !bev.classList.contains('on')) openLoc(); }, 450)); }
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p === page));
     if (id !== 'bestellen') closeProduct();
     if (!pmodal.classList.contains('on')) scrollTo({ top: 0 });
